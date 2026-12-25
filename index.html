@@ -1,58 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Riftfall Arena</title>
-<style>
-:root{--gold:#d6b35a;--cyan:#71c7d9;--red:#df5d55}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071119;font-family:Arial,sans-serif;color:#eef5f3;touch-action:none}canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:0;pointer-events:none}.topbar{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;padding:7px 14px;background:rgba(5,15,20,.88);border:1px solid rgba(156,205,205,.18);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%);text-shadow:0 1px 4px #000}.score{font-size:18px;font-weight:800}.blue{color:#74bee2}.red{color:#ed776e}.timer{font-size:13px;color:#bdc9c5}.minimap{position:absolute;right:18px;bottom:18px;width:150px;height:150px;border:2px solid rgba(180,205,196,.35);background:rgba(6,18,23,.82);border-radius:50%;overflow:hidden}.minimap canvas{width:100%;height:100%;opacity:.95}.abilities{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}.ability{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #6f8b87;background:radial-gradient(circle at 50% 38%,#2a5152,#101d21 68%);box-shadow:0 4px 18px #000c,inset 0 0 12px #000;display:grid;place-items:center;position:relative;cursor:pointer}.ability .key{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:11px;background:#091315;border:1px solid #607874;padding:1px 5px;border-radius:8px}.ability .icon{font-size:24px}.ability .cool{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;font-weight:bold}.health{position:absolute;left:18px;bottom:18px;width:220px;background:rgba(5,15,20,.88);border:1px solid #536d69;padding:10px 12px}.name{font-size:12px;color:#cddad7}.bar{height:10px;background:#251414;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#46b86d,#72df91)}.stats{display:flex;justify-content:space-between;font-size:10px;color:#9fb3af;margin-top:5px}.hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);font-size:12px;color:#afc1bd;background:#09161baa;padding:6px 10px;border-radius:20px}.joystick{display:none;position:absolute;left:28px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(120,170,170,.12);border:1px solid rgba(180,220,210,.18);pointer-events:auto}.stick{position:absolute;width:48px;height:48px;border-radius:50%;left:36px;top:36px;background:rgba(128,205,198,.35);border:1px solid rgba(210,240,231,.45)}.gameover{display:none;position:absolute;inset:0;background:rgba(3,10,13,.72);place-items:center;pointer-events:auto}.gameover .panel{text-align:center;background:linear-gradient(145deg,#10272a,#091316);border:1px solid #63827d;padding:32px 50px;box-shadow:0 20px 60px #000}.gameover h1{margin:0 0 8px;color:var(--gold);letter-spacing:3px}.gameover button{margin-top:14px;border:1px solid #90aaa2;background:#18373a;color:white;padding:10px 22px;font-weight:bold;cursor:pointer}@media(max-width:800px){.minimap{width:112px;height:112px;right:10px;bottom:10px}.health{left:10px;bottom:10px;width:150px}.abilities{bottom:10px;left:auto;right:14px;transform:none}.ability{width:52px;height:52px}.topbar{top:8px}.hint{top:54px}.joystick{display:block}.health{display:none}}
-</style></head>
-<body><canvas id="game"></canvas><div class="hud"><div class="topbar"><span class="score blue" id="blueScore">0</span><span class="timer" id="timer">05:00</span><span class="score red" id="redScore">0</span></div><div class="hint" id="hint">Destroy the enemy core · WASD / arrows to move · Click / F to attack</div><div class="health"><div class="name">LYRA · THE RIFTBLADE</div><div class="bar"><i id="hpbar"></i></div><div class="stats"><span id="hptext">100 / 100</span><span>LV <b id="level">1</b></span><span id="gold">0g</span></div></div><div class="abilities"><div class="ability" id="q" title="Arc Slash"><span class="key">Q</span><span class="icon">◆</span><span class="cool" id="cq">0</span></div><div class="ability" id="w" title="Rift Step"><span class="key">W</span><span class="icon">✦</span><span class="cool" id="cw">0</span></div><div class="ability" id="e" title="Guardian Ward"><span class="key">E</span><span class="icon">⬡</span><span class="cool" id="ce">0</span></div></div><div class="minimap"><canvas id="map" width="150" height="150"></canvas></div><div class="joystick" id="joy"><div class="stick" id="stick"></div></div></div><div class="gameover" id="gameover"><div class="panel"><h1 id="result">VICTORY</h1><div id="summary"></div><button onclick="location.reload()">PLAY AGAIN</button></div></div>
-<script>
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),map=document.getElementById('map'),mctx=map.getContext('2d');let W,H,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
-const keys={},mouse={x:0,y:0,down:false};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLower===' '){e.prevent=true}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});canvas.addEventListener('mousedown',()=>mouse.down=true);addEventListener('mouseup',()=>mouse.down=false);canvas.addEventListener('touchmove',e=>{e.preventDefault();let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY});canvas.addEventListener('touchstart',e=>{let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY;mouse.down=true},{passive:false});addEventListener('touchend',()=>mouse.down=false);
-let world={w:2200,h:2200};const center={x:1100,y:1100};let cam={x:0,y:0};let player={x:1000,y:1480,r:20,hp:100,maxHp:100,team:'blue',speed:220,atk:18,atkRange:190,atkCd:0,cd:{q:0,w:0,e:0},gold:0,level:1,xp:0,shield:0,respawn:0};let enemies=[],minions=[],towers=[],projectiles=[],effects=[],particles=[],score={blue:0,red:0},time=300,gameOver=false;
-function tower(x,y,team){towers.push({x,y,r:34,hp:450,maxHp:450,team,cd:0,shots:0})}tower(1100,1280,'blue');tower(820,1100,'blue');tower(1380,1100,'blue');tower(1100,920,'red');tower(820,1100,'red');tower(1380,1100,'red');towers=[...new Set(towers.map(t=>t.team+t.x+t.y))].length?towers:[];
-// reset towers explicitly and add lanes
- towers=[];tower(1100,1280,'blue');tower(790,1160,'blue');tower(1410,1040,'blue');tower(1100,920,'red');tower(1410,1160,'red');tower(790,1040,'red');tower(1100,680,'red');tower(1100,1520,'blue');
-let cores={blue:{x:1100,y:1640,hp:1500,maxHp:1500,r:48,team:'blue'},red:{x:1100,y:560,hp:1500,maxHp:1500,r:48,team:'red'}};
-function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function spawnMinion(team,y,x){minions.push({x:x||(team==='blue'?1100:1100),y:y|| (team==='blue'?1580:620),r:12,hp:58,maxHp:58,team,cd:Math.random(),speed:team==='blue'?70:70,gold:12})}
-let spawnTimer=0;
-function update(dt){if(gameOver)return;time-=dt;if(time<0)time=0;spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=8;for(let i=-2;i<=2;i++){spawnMinion('blue',1580,1100+i*26);spawnMinion('red',620,1100+i*26)}}
- let joy={x:0,y:0};if(joyPad.active){joy.x=joyPad.x;joy.y=joyPad.y}let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);mx+=joy.x;my+=joy.y;if(mx||my){let l=Math.hypot(mx,my)||1;if(!player.respawn) {player.x=clamp(player.x+mx/l*player.speed*dt,60,2140);player.y=clamp(player.y+my/l*player.speed*dt,60,2140)}}
- if(player.respawn>0){player.respawn-=dt;if(player.respawn<=0){player.hp=player.maxHp;player.x=1100;player.y=1480;effects.push({x:player.x,y:player.y,t:1,type:'spawn'})}}else{player.atkCd-=dt;player.cd.q-=dt;player.cd.w-=dt;player.cd.e-=dt;if(mouse.down||keys.f){if(player.atkCd<=0){let target=null,bd=700;for(let e of [...minions,...towers,...Object.values(cores),...enemies])if(e.team&&e.team!==player.team&&e.hp>0){let d=dist(player,e);if(d<bd&&d<player.atkRange){bd=d;target=e}}if(target){shoot(player,target,player.atk,'blue');player.atkCd=.55}else if(mouse.x){let wx=cam.x+mouse.x,wy=cam.y+mouse.y;shoot(player,{x:wx,y:wy,r:0},player.atk,'blue',true)} }}
- }
- updateEnemies(dt);updateMinions(dt);updateTowers(dt);updateProjectiles(dt);updateEffects(dt);if(player.hp<=0&&!player.respawn){player.respawn=5;player.hp=0;score.red++;effects.push({x:player.x,y:player.y,t:1,type:'burst'})}
- if(cores.blue.hp<=0||cores.red.hp<=0||time<=0)endGame(cores.blue.hp>cores.red.hp?'VICTORY':'DEFEAT');
- cam.x=clamp(player.x-W/2,0,world.w-W);cam.y=clamp(player.y-H/2,0,world.h-H);updateHud();}
-function shoot(from,to,damage,team,empty){projectiles.push({x:from.x,y:from.y,vx:0,vy:0,target:to,damage,team,empty,speed:600,r:4})}
-function updateEnemies(dt){while(enemies.length<3){let i=enemies.length;enemies.push({x:900+i*180,y:760+i*25,r:19,hp:120,maxHp:120,team:'red',speed:75,atkCd:0,atk:12,range:180})}for(let e of enemies){let targets=[player,...minions.filter(m=>m.team==='blue')].filter(t=>t.hp>0||t===player);let target=null,best=260;for(let t of targets){let d=dist(e,t);if(d<best){best=d;target=t}}if(target){if(best>e.range){let dx=(target.x-e.x)/best,dy=(target.y-e.y)/best;e.x+=dx*e.speed*dt;e.y+=dy*e.speed*dt}else if(e.atkCd<=0){shoot(e,target,e.atk,'red');e.atkCd=1}}e.atkCd-=dt}}
-function updateMinions(dt){for(let m of minions){if(m.hp<=0)continue;let targets=[];for(let t of [...minions,...enemies,...towers,...Object.values(cores)])if(t.team&&t.team!==m.team&&t.hp>0)targets.push(t);let target=null,best=240;if(targets.length){for(let t of targets){let d=dist(m,t);if(d<best){best=d;target=t}}}if(target){if(best>35){let dx=(target.x-m.x)/best,dy=(target.y-m.y)/best;m.x+=dx*m.speed*dt;m.y+=dy*m.speed*dt}else if(m.cd<=0){damageTarget(target,m.team==='blue'?8:8,m.team);m.cd=.9}}else{m.y+=m.team==='blue'?-m.speed*dt:m.speed*dt}m.cd-=dt}for(let i=minions.length-1;i>=0;i--)if(minions[i].hp<=0){particles.push({x:minions[i].x,y:minions[i].y,t:1});minions.splice(i,1)}}
-function updateTowers(dt){for(let t of towers){t.cd-=dt;if(t.cd>0)continue;let targets=[player,...minions,...enemies].filter(q=>q.team&&q.team!==t.team&&q.hp>0);let target=null,best=300;for(let q of targets){let d=dist(t,q);if(d<best){best=d;target=q}}if(target){shoot(t,target,20,t.team);t.cd=1.1}}for(let i=towers.length-1;i>=0;i--)if(towers[i].hp<=0){score[towers[i].team==='blue'?'red':'blue']++;effects.push({x:towers[i].x,y:towers[i].y,t:2,type:'burst'});towers.splice(i,1)}}
-function updateProjectiles(dt){for(let i=projectiles.length-1;i>=0;i--) {let p=projectiles[i];let dx=p.target.x-p.x,dy=p.target.y-p.y,d=Math.hypot(dx,dy);if(d<p.speed*dt||d<12){if(!p.empty&&p.target.hp!==undefined)damageTarget(p.target,p.damage,p.team);projectiles.splice(i,1)}else{p.x+=dx/d*p.speed*dt;p.y+=dy/d*p.speed*dt}}}
-function damageTarget(t,dmg,team){let d=dmg;if(team===t.team)return;if(t===player){if(player.shield>0){d=Math.max(0,d-player.shield);player.shield=Math.max(0,player.shield-dmg)}player.hp-=d}else t.hp-=d;if(t!==player&&t.hp<=0){if(t.team){if(team==='blue'){player.gold+=t.gold||20;player.xp+=20;if(player.xp>=100){player.xp-=100;player.level++;player.maxHp+=20;player.hp=Math.min(player.maxHp,player.hp+20);player.atk+=3}}}}}
-function updateEffects(dt){for(let i=effects.length-1;i>=0;i--){effects[i].t-=dt;if(effects[i].t<=0)effects.splice(i,1)}for(let i=particles.length-1;i>=0;i--){particles[i].t-=dt;if(particles[i].t<=0)particles.splice(i,1)}}
-function useAbility(type){if(player.respawn>0)return;if(type==='q'&&player.cd.q<=0){player.cd.q=5;let cx=player.x,cy=player.y;for(let t of [...minions,...towers,...enemies,...Object.values(cores)])if(t.team!==player.team&&dist(player,t)<150)damageTarget(t,55,'blue');effects.push({x:cx,y:cy,t:.45,type:'slash'})}if(type==='w'&&player.cd.w<=0){player.cd.w=8;let mx=(mouse.x?cam.x+mouse.x:player.x),my=(mouse.y?cam.y+mouse.y:player.y);let d=Math.hypot(mx-player.x,my-player.y),range=Math.min(d,260);if(d>2){player.x+=((mx-player.x)/d)*range;player.y+=((my-player.y)/d)*range}effects.push({x:player.x,y:player.y,t:.5,type:'rift'})}if(type==='e'&&player.cd.e<=0){player.cd.e=12;player.shield=45;effects.push({x:player.x,y:player.y,t:2,type:'ward'})}}
-document.getElementById('q').onclick=()=>useAbility('q');document.getElementById('w').onclick=()=>useAbility('w');document.getElementById('e').onclick=()=>useAbility('e');addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q')useAbility('q');if(e.key.toLowerCase()==='w')useAbility('w');if(e.key.toLowerCase()==='e')useAbility('e')});
-let joyPad={active:false,x:0,y:0};const joy=document.getElementById('joy'),stick=document.getElementById('stick');function joyMove(e){e.preventPrevent;let r=joy.getBoundingRect(),t=e.touches?e.touches[0]:e,x=t.clientX-(r.left+r.width/2),y=t.clientY-(r.top+r.height/2),d=Math.hypot(x,y),m=Math.min(42,d||1);joyPad.active=true;joyPad.x=x/(d||1);joyPad.y=y/(d||1);stick.style.transform=`translate(${x/(d||1)*m}px,${y/(d||1)*m}px)`}joy.addEventListener('touchstart',joyMove,{passive:false});joy.addEventListener('touchmove',joyMove,{passive:false});joy.addEventListener('touchend',()=>{joyPad.active=false;joyPad.x=0;joyPad.y=0;stick.style.transform='translate(0,0)'},{passive:false});
-function endGame(result){gameOver=true;document.getElementById('result').textContent=result;document.getElementById('summary').textContent=`Gold ${player.gold} · Level ${player.level}`;document.getElementById('gameover').style.display='grid'}
-function updateHud(){document.getElementById('blueScore').textContent=score.blue;document.getElementById('redScore').textContent=score.red;let m=Math.floor(time/60),s=Math.floor(time%60);document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');document.getElementById('hpbar').style.width=(player.hp/player.maxHp*100)+'%';document.getElementById('hptext').textContent=Math.max(0,Math.ceil(player.hp))+' / '+player.maxHp;document.getElementById('level').textContent=player.level;document.getElementById('gold').textContent=player.gold+'g';for(let k of ['q','w','e']){let cd=player.cd[k],el=document.getElementById('c'+k);el.style.display=cd>0?'flex':'none';el.textContent=Math.ceil(cd)}}
-function worldLine(a,b,w,c){ctx.lineWidth=w;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(a.x-cam.x,a.y-cam.y);ctx.lineTo(b.x-cam.x,b.y-cam.y);ctx.stroke()}
-function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#15231f';ctx.fillRect(0,0,W,H);ctx.fillStyle='#1a3028';for(let x=-cam.x%100;x<W;x+=100)for(let y=-cam.y%100;y<H;y+=100)ctx.fillRect(x,y,99,99);
- // river
-after:;ctx.save();ctx.translate(-cam.x,-cam.y);ctx.fillStyle='#18384a';ctx.beginPath();ctx.moveTo(690,0);ctx.bezierCurveTo(980,500,1220,750,690,2200);ctx.lineTo(1510,2200);ctx.bezierCurveTo(1220,1500,980,1250,1510,0);ctx.closePath();ctx.fill();ctx.restore();
- // paths worldLine({x:1100,y:560},{x:1100,y:1640},150,'rgba(91,112,100,.55)');worldLine({x:620,y:1100},{x:1580,y:1100},150,'rgba(91,112,100,.55)');
- ctx.save();ctx.translate(-cam.x,-cam.y);
- for(let t of towers){ctx.fillStyle=t.team==='blue'?'#4f9fb1':'#ad5a50';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9dfd5';ctx.beginPath();ctx.arc(t.x,t.y,t.r*.55,0,Math.PI*2);ctx.fill();ctx.fillStyle='#172326';ctx.beginPath();ctx.arc(t.x,t.y,t.r*.28,0,Math.PI*2);ctx.fill();if(t.hp<t.maxHp)bar(t.x,t.y-48,t.hp/t.maxHp)}
- for(let c of Object.values(cores)){ctx.fillStyle=c.team==='blue'?'#65b2c2':'#b85d55';ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9cc9d';ctx.beginPath();ctx.moveTo(c.x,c.y-38);ctx.lineTo(c.x+30,c.y+18);ctx.lineTo(c.x,c.y+38);ctx.lineTo(c.x-30,c.y+18);ctx.closePath();ctx.fill();bar(c.x,c.y-c.r-18,c.hp/c.maxHp)}
- for(let m of minions){ctx.fillStyle=m.team==='blue'?'#71b7c5':'#d66c64';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e0ece8';ctx.lineWidth=2;ctx.stroke();if(m.hp<m.maxHp)bar(m.x,m.y-20,m.hp/m.maxHp)}
- for(let e of enemies){ctx.fillStyle='#bf655c';ctx.beginPath();ctx.moveTo(e.x,e.y-22);ctx.lineTo(e.x+20,e.y+16);ctx.lineTo(e.x-20,e.y+16);ctx.closePath();ctx.fill();bar(e.x,e.y-30,e.hp/e.maxHp)}
- for(let p of projectiles){ctx.fillStyle=p.team==='blue'?'#9ae9e6':'#f7a18a';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()} 
- if(!player.respawn){ctx.fillStyle=player.shield>0?'#9ce9ee':'#73d3be';ctx.beginPath();ctx.arc(player.x,player.y,player.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e6f1ed';ctx.beginPath();ctx.arc(player.x,player.y,8,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#1f5c57';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(player.x,player.y+10);ctx.lineTo(player.x-13,player.y+28);ctx.lineTo(player.x+13,player.y+28);ctx.closePath();ctx.stroke();}
- for(let e of effects){ctx.globalAlpha=Math.max(0,e.t);if(e.type==='slash'){ctx.strokeStyle='#aaf8ef';ctx.lineWidth=12;ctx.beginPath();ctx.arc(e.x,e.y,90,0,Math.PI*2);ctx.stroke()}else if(e.type==='burst'){ctx.strokeStyle='#ffb86b';ctx.lineWidth=8;ctx.beginPath();ctx.arc(e.x,e.y,(2-e.t)*100,0,Math.PI*2);ctx.stroke()}else if(e.type==='ward'){ctx.strokeStyle='#91dfe6';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,28,0,Math.PI*2);ctx.stroke()}else{ctx.strokeStyle='#d7fff8';ctx.lineWidth=5;ctx.beginPath();ctx.arc(e.x,e.y,35,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=1}
- ctx.restore();drawMinimap();}
-function bar(x,y,p){ctx.fillStyle='#251718';ctx.fillRect(x-25,y,50,5);ctx.fillStyle=p>.5?'#65c77c':'#dd665c';ctx.fillRect(x-25,y,50*Math.max(0,p),5)}
-function drawMinimap(){mctx.clearRect(0,0,150,150);mctx.fillStyle='#132b28';mctx.fillRect(0,0,150,150);mctx.fillStyle='#214a50';mctx.beginPath();mctx.ellipse(75,75,18,70,.1,0,Math.PI*2);mctx.fill();mctx.fillStyle='#65b8c8';mctx.beginPath();mctx.arc(player.x/2200*150,player.y/2200*150,4,0,7);mctx.fill();for(let e of enemies){mctx.fillStyle='#d66c64';mctx.beginPath();mctx.arc(e.x/2200*150,e.y/2200*150,3,0,7);mctx.fill()} }
-let last=performance.now();for(let i=0;i<18;i++)spawnMinion(i%2?'blue':'red',i%2?1580:620,1100+(i%5-2)*32);function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#041117">
+<title>Riftfall Arena — 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 9v14l-13 8L3 23V9z' fill='%230b2732' stroke='%2362f3ff' stroke-width='2'/%3E%3Cpath d='m16 6 5 10-5 10-5-10z' fill='%2362f3ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="Riftfall Arena 3D battlefield"></canvas>
+  <div id="hurt"></div>
+
+  <div id="ui">
+    <div id="topbar">
+      <div class="wing blue"><div><span class="team-name">AZURE</span></div><span class="kills" id="blueScore">0</span><div class="pips" id="bluePips"></div></div>
+      <div class="clock"><span id="timer">06:00</span><small>RIFTFALL</small></div>
+      <div class="wing red"><div class="pips" id="redPips"></div><span class="kills" id="redScore">0</span><div><span class="team-name">CRIMSON</span></div></div>
+    </div>
+    <div id="objective">Shatter 3 Crimson towers to expose their Core</div>
+
+    <button id="helpToggle" aria-label="Toggle controls and abilities">?</button>
+    <div id="helpPanel">
+      <button class="close" id="helpClose" aria-label="Close">✕</button>
+      <h3>RIFTBLADE FIELD MANUAL</h3>
+      <p>You are <b>Lyra, the Riftblade</b>. Push the lanes, break the three Crimson towers, then destroy their Core before they break yours.</p>
+      <div class="row"><kbd>W A S D</kbd><kbd>Arrows</kbd><span>Move</span></div>
+      <div class="row"><kbd>Mouse</kbd><span>Aim your blade and abilities</span></div>
+      <div class="row"><kbd>Click</kbd><kbd>Space</kbd><span>Riftblade Strike — quick cone slash (hold to repeat)</span></div>
+      <div class="row"><span><i class="sw" style="background:#62f3ff"></i></span><kbd>Q</kbd><span><b>Rift Crescent</b> — piercing crescent wave, 2.8s cooldown</span></div>
+      <div class="row"><span><i class="sw" style="background:#b18cff"></i></span><kbd>E</kbd><span><b>Phase Dash</b> — blink through foes, leave a detonating rift, 5.5s</span></div>
+      <div class="row"><span><i class="sw" style="background:#ff8be0"></i></span><kbd>R</kbd><span><b>Event Horizon</b> — gravity well that drags and shreds enemies, 13s</span></div>
+      <div class="row"><span><i class="sw" style="background:#ffd36e"></i></span><kbd>F</kbd><span><b>Starfall</b> — delayed meteor that stuns and devastates, 22s</span></div>
+      <div class="row"><kbd>1 2 3 4</kbd><span>Alternate ability keys</span></div>
+      <div class="row"><kbd>H</kbd><span>Toggle this manual · <b>P</b> pause</span></div>
+      <p style="margin:10px 0 0;color:#9db7b3">Touch: drag the left stick to move, tap an ability to auto-aim at the nearest foe. Tap the sword to attack. Your Core mends you when you stand near it.</p>
+    </div>
+
+    <div id="minimapWrap"><canvas id="minimap" width="304" height="304"></canvas><span>RIFT MAP</span></div>
+
+    <div id="heroPanel">
+      <div id="avatar">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <defs><radialGradient id="ag" cx="50%" cy="28%" r="80%"><stop offset="0" stop-color="#62f3ff"/><stop offset="1" stop-color="#0a3442" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="32" cy="30" r="25" fill="url(#ag)"/>
+          <path d="M32 10 44 26 38 44 32 54 26 44 20 26Z" fill="#0e3d49" stroke="#ffd36e" stroke-width="1.4"/>
+          <path d="M32 16 38 30 32 44 26 30Z" fill="#62f3ff"/>
+          <path d="M22 27 10 16l10 2zM42 27l12-11-10 2z" fill="#d7f8ff" opacity=".85"/>
+          <path d="M25 45 22 55l10-5 10 5-3-10z" fill="#105566"/>
+        </svg>
+        <span id="levelBadge">LV 1</span>
+      </div>
+      <div id="heroInfo">
+        <div id="heroName"><span>LYRA · RIFTBLADE</span><em id="towerCount">TOWERS 0/3</em></div>
+        <div id="hpTrack"><div id="hpBar"></div><span id="hpText">220 / 220</span></div>
+        <div id="xpTrack"><div id="xpBar"></div></div>
+        <div id="heroStats">
+          <span class="atk">ATK <b id="statAtk">24</b></span>
+          <span>GOLD <b class="gold" id="statGold">0</b></span>
+          <span>KILLS <b id="statKills">0</b></span>
+          <span>WAVE <b id="statWave">1</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div id="announce"><strong id="announceTitle"></strong><small id="announceSub"></small></div>
+    <div id="toast"></div>
+    <div id="respawn"><strong id="respawnTitle">RESPAWNING</strong><span id="respawnText"></span></div>
+    <div id="controlsHint">Move <b>WASD</b> · Aim <b>Mouse</b> · Slash <b>Click / Space</b> · Abilities <b>Q E R F</b> · Manual <b>H</b></div>
+
+    <div id="abilities">
+      <button class="ability attack" data-ab="attack" aria-label="Riftblade Strike basic attack (Left click or Space)">
+        <span class="key">LMB</span>
+        <svg viewBox="0 0 24 24"><path d="M14 4h6v6L9.5 20.5l-3-3L17 7V5h-2L4.5 15.5l-3-3L14 4Z"/><path d="m3.5 13.5 7 7M2.5 21.5l3-3"/></svg>
+        <span class="ab-cd"></span><span class="ab-name">Strike</span>
+      </button>
+      <button class="ability" data-ab="q" aria-label="Rift Crescent ability (Q)">
+        <span class="key">Q</span>
+        <svg viewBox="0 0 24 24"><path d="M19.5 4.5A9.5 9.5 0 1 0 21 16.5 7.4 7.4 0 0 1 19.5 4.5Z"/><path d="M13 8.5 17 12l-4 3.5"/></svg>
+        <span class="ab-cd"></span><span class="ab-name">Crescent</span>
+      </button>
+      <button class="ability" data-ab="e" aria-label="Phase Dash ability (E)">
+        <span class="key">E</span>
+        <svg viewBox="0 0 24 24"><path d="M4 6.5 10 12l-6 5.5M11 6.5 17 12l-6 5.5M18.5 6.5 21 9l-2.5 2.5M18.5 12.5 21 15l-2.5 2.5"/></svg>
+        <span class="ab-cd"></span><span class="ab-name">Phase Dash</span>
+      </button>
+      <button class="ability" data-ab="r" aria-label="Event Horizon ability (R)">
+        <span class="key">R</span>
+        <svg viewBox="0 0 24 24"><path d="M20.5 10.5A9 9 0 1 0 19 17"/><path d="M20.5 4v6.5H14"/><path d="M16 12a4 4 0 1 1-1.2-2.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg>
+        <span class="ab-cd"></span><span class="ab-name">Event Horizon</span>
+      </button>
+      <button class="ability" data-ab="f" aria-label="Starfall ability (F)">
+        <span class="key">F</span>
+        <svg viewBox="0 0 24 24"><path d="m12 2.5 2.7 6.3 6.8.7-5.1 4.5 1.5 6.7L12 17l-5.9 3.7 1.5-6.7-5.1-4.5 6.8-.7L12 2.5Z"/><path d="M12 19v3M7.5 20l-1 2M16.5 20l1 2"/></svg>
+        <span class="ab-cd"></span><span class="ab-name">Starfall</span>
+      </button>
+    </div>
+
+    <div id="joystick" aria-label="Movement joystick"><div id="stick"></div></div>
+    <div id="damageText"></div>
+  </div>
+
+  <div id="gameover">
+    <div class="go-panel">
+      <div class="go-crest" id="goCrest">◆</div>
+      <h1 id="goTitle">VICTORY</h1>
+      <p id="goSub">The Crimson Core shatters</p>
+      <div class="go-stats">
+        <div class="go-stat"><b id="goTime">0:00</b><span>Time</span></div>
+        <div class="go-stat"><b id="goLevel">1</b><span>Level</span></div>
+        <div class="go-stat"><b id="goKills">0</b><span>Kills</span></div>
+        <div class="go-stat"><b id="goGold">0</b><span>Gold</span></div>
+      </div>
+      <button id="goBtn">Play Again</button>
+    </div>
+  </div>
+
+  <div id="boot"><span>ENTERING THE RIFT</span><i></i></div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
