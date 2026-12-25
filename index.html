@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <title>MOBA Arenas</title>
+  <title>Mythic Arena — The Olympian War</title>
   <style>
     :* { box-sizing: border-box; }
     html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#07111e; font-family:Inter,system-ui,-apple-system,sans-serif; color:#eaf2ff; }
@@ -19,8 +19,8 @@
     #hpText { position:absolute; width:100%; text-align:center; top:-21px; font-size:12px; font-weight:900; text-shadow:0 2px 3px #000; }
     #hp { height:12px; border-radius:8px; background:rgba(0,0,0,.75); border:1px solid rgba(255,255,255,.2); overflow:hidden; }
     #hpFill { width:100%; height:100%; background:linear-gradient(90deg,#46dc98,#7af0b3); transition:width .12s; }
-    #portrait { position:absolute; left:18px; bottom:16px; width:74px; height:74px; border-radius:50%; border:3px solid #55a8ff; background:radial-gradient(circle at 50% 38%,#ffd2a1 0 15%,#e09a68 16% 24%,#263d66 25% 32%,#15233e 33%); box-shadow:0 0 0 3px rgba(3,8,18,.8),0 8px 30px #000; }
-    #portrait:after { content:'Warden'; position:absolute; left:50%; top:78px; transform:translateX(-50%); font-size:11px; font-weight:900; color:#cfe7ff; }
+    #portrait { position:absolute; left:18px; bottom:16px; width:74px; height:74px; border-radius:50%; border:3px solid #55a8ff; background:radial-gradient(circle at 50% 38%,#f0c98a 0 14%,#d3a260 15% 21%,#263d66 22% 29%,#7a5b22 30% 34%,#17243d 35%); box-shadow:0 0 0 3px rgba(3,8,18,.8),0 8px 30px #000; }
+    #portrait:after { content:'Achilles'; position:absolute; left:50%; top:78px; transform:translateX(-50%); font-size:11px; font-weight:900; color:#ffe3a6; }
     #abilities { position:absolute; right:18px; bottom:20px; display:flex; align-items:flex-end; gap:8px; }
     .ability { pointer-events:auto; position:relative; width:60px; height:60px; border-radius:50%; border:2px solid rgba(255,255,255,.28); background:radial-gradient(circle at 35% 30%,#a9ecff,#4b96d1 38%,#243e73 70%,#11182b); color:white; font-weight:900; font-size:21px; cursor:pointer; box-shadow:0 7px 18px rgba(0,0,0,.38); }
     .ability.small { width:48px; height:48px; }
@@ -70,7 +70,7 @@ spawnEnemy();
 for(let i=0;i<14;i++) allists.push({x:150+Math.random()*1900,y:100+Math.random()*1200,r:18+Math.random()*18});
 function reset(){ player.x=350;player.y=700;player.hp=100;player.kills=0;player.deaths=0; cores.blue.hp=cores.blue.maxHp;cores.red.hp=cores.red.maxHp;enemies=[];projectiles=[];particles=[];time=180;gameState='playing';document.getElementById('gameOver').style.display='none';spawnEnemy(); }
 function announce(t,s){ let a=document.getElementById('announce');document.getElementById('announceTitle').textContent=t;document.getElementById('announceSub').textContent=s;a.style.opacity=1;setTimeout(()=>a.style.opacity=0,1800); }
-announce('FIGHT!','Destroy the enemy core');
+announce('THE OLYMPIAN WAR','Destroy the enemy altar');
 addEventListener('keydown',e=>{keys[e.key.toLower?e.key.toLowerCase():e.key]=true;if(e.key==='q')heal();if(e.key==='r')sword();if(e.key==='e')ult();});
 addEventListener('keyup',e=>keys[e.key.toLower?e.key.toLowerCase():e.key]=false);
 canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
@@ -109,14 +109,14 @@ function update(dt){ if(gameState!=='playing')return; time-=dt;if(time<=0){end(c
 function setAbility(sel,cd,max){let el=document.querySelector(sel);if(cd>0){el.classList.add('cooldown');el.style.setProperty('--cool',(100-Math.max(0,cd/max)*100)+'%');el.querySelector('span').textContent=Math.ceil(cd);}else{el.classList.remove('cooldown');el.querySelector('span').textContent=sel==='#heal'?'✚':'✦';}}
 function end(w){if(gameState==='playing'){gameState='ended';document.getElementById('winner').textContent=w;document.getElementById('winner').style.color=w==='VICTORY'?'#74dcaa':'#ff7e91';document.getElementById('gameOver').style.display='flex';}}
 function draw(){ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(-cam.x,-cam.y);
-  ctx.fillStyle='#152536';ctx.fillRect(0,0,world.w,world.h);ctx.strokeStyle='rgba(255,255,255,.025)';ctx.lineWidth=1;for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
+  ctx.fillStyle='#183329';ctx.fillRect(0,0,world.w,world.h);ctx.strokeStyle='rgba(255,255,255,.025)';ctx.lineWidth=1;for(let x=0;x<world.w;x+=80){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,world.h);ctx.stroke()}for(let y=0;y<world.h;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(world.w,y);ctx.stroke()}
   ctx.fillStyle='#1d3548';ctx.beginPath();ctx.moveTo(0,620);ctx.lineTo(world.w,620);ctx.lineTo(world.w,780);ctx.lineTo(0,780);ctx.closePath();ctx.fill();ctx.fillStyle='#263b50';ctx.beginPath();ctx.moveTo(1060,0);ctx.lineTo(1140,0);ctx.lineTo(1140,world.h);ctx.lineTo(1060,world.h);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#68a9c8';ctx.lineWidth=16;ctx.setLineDash([30,28]);ctx.beginPath();ctx.moveTo(170,700);ctx.lineTo(2030,700);ctx.stroke();ctx.setLineDash([]);
   for(let a of allists){ctx.fillStyle='#1d412f';ctx.beginPath();ctx.arc(a.x,a.y,a.r,0,7);ctx.fill();ctx.strokeStyle='#31594a';ctx.lineWidth=5;ctx.stroke();ctx.fillStyle='rgba(120,170,130,.16)';ctx.beginPath();ctx.arc(a.x,a.y,a.r*.65,0,7);ctx.fill();}
   drawCore(cores.blue,'#4da2ff');drawCore(cores.red,'#ff6577');
-  for(let e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.flash>0?'#fff':'#b33f52';ctx.beginPath();ctx.arc(0,0,e.r,0,7);ctx.fill();ctx.strokeStyle='#6f2637';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#ffb09a';ctx.beginPath();ctx.arc(-5,-6,4,0,7);ctx.fill();ctx.restore();ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-15,e.y-24,30,4);ctx.fillStyle='#ff6a7d';ctx.fillRect(e.x-15,e.y-24,30*(e.hp/e.maxHp),4);}
+  for(let e of enemies){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle=e.flash>0?'#fff':'#8d2637';ctx.beginPath();ctx.arc(0,0,e.r,0,7);ctx.fill();ctx.strokeStyle='#d9a441';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#f1c27d';ctx.beginPath();ctx.arc(-5,-6,4,0,7);ctx.fill();ctx.fillStyle='#1a1a22';ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(0,-25);ctx.lineTo(12,-12);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(e.x-15,e.y-24,30,4);ctx.fillStyle='#ff6a7d';ctx.fillRect(e.x-15,e.y-24,30*(e.hp/e.maxHp),4);}
   for(let p of projectiles){ctx.fillStyle='#91d4ff';ctx.shadowBlur=12;ctx.shadowColor='#91d4ff';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.shadowBlur=0;}
-  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle=player.flash>0?'#fff':'#2c70b7';ctx.beginPath();ctx.arc(0,0,player.r,0,7);ctx.fill();ctx.strokeStyle='#68b2ff';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#ffd4ae';ctx.beginPath();ctx.arc(7,-4,7,0,7);ctx.fill();ctx.fillStyle='#d9edff';ctx.fillRect(12,-4,25,8);ctx.restore();
+  ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle=player.flash>0?'#fff':'#c48b34';ctx.beginPath();ctx.arc(0,0,player.r,0,7);ctx.fill();ctx.strokeStyle='#f2d58a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#efbe78';ctx.beginPath();ctx.arc(7,-4,7,0,7);ctx.fill();ctx.fillStyle='#f4e7b2';ctx.beginPath();ctx.moveTo(-2,-20);ctx.lineTo(18,-12);ctx.lineTo(14,12);ctx.lineTo(-5,19);ctx.closePath();ctx.fill();ctx.fillStyle='#d9edff';ctx.fillRect(12,-4,34,7);ctx.restore();
   ctx.fillStyle='rgba(85,170,255,.24)';ctx.beginPath();ctx.arc(player.x,player.y,28,0,7);ctx.fill();
   for(let p of particles){ctx.globalAlpha=Math.max(0,p.life*1.5);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();}ctx.globalAlpha=1;
   ctx.restore();
