@@ -33,14 +33,14 @@
   #game { filter:saturate(1.08) contrast(1.05); }
   .pickerPanel { width:min(920px,92vw); text-align:center; }
   .pickerPanel h1 { margin:0 0 6px; font-size:36px; letter-spacing:3px; } .pickerPanel p { margin:0 0 22px; color:#b9c9df; }
-  #heroCards { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  #heroCards { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
   .heroCard { min-height:220px; border:1px solid rgba(255,255,255,.16); border-radius:12px; background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.025)); color:white; cursor:pointer; padding:14px 10px; transition:.16s; }
   .heroCard:hover { transform:translateY(-5px); border-color:var(--hero); box-shadow:0 10px 30px rgba(0,0,0,.35); }
   .heroCard.selected { border:2px solid var(--hero); background:linear-gradient(150deg,color-mix(in srgb,var(--hero) 32%,transparent),rgba(255,255,255,.04)); }
   .heroAvatar { width:82px; height:82px; margin:0 auto 10px; border-radius:50%; display:grid; place-items:center; font-size:42px; border:3px solid var(--hero); background:radial-gradient(circle at 35% 30%,#fff5,rgba(0,0,0,.5)); }
   .heroCard h2 { font-size:16px; margin:8px 0 4px; } .heroCard .role { color:var(--hero); font-size:11px; font-weight:900; letter-spacing:1px; } .heroCard .skills { margin-top:10px; color:#dce9fa; font-size:11px; line-height:1.55; }
   #startHero { margin-top:18px; border:0; border-radius:8px; padding:12px 34px; background:var(--start,#63aaff); color:white; font-weight:900; cursor:pointer; }
-  @media(max-width:760px){ #heroCards{grid-template-columns:repeat(5,minmax(112px,1fr)); overflow-x:auto; padding:6px 2px 12px}.heroCard{min-height:190px}.pickerPanel h1{font-size:26px}.pickerPanel p{font-size:12px} }
+  @media(max-width:760px){ #heroCards{grid-template-columns:repeat(6,minmax(112px,1fr)); overflow-x:auto; padding:6px 2px 12px}.heroCard{min-height:190px}.pickerPanel h1{font-size:26px}.pickerPanel p{font-size:12px} }
   #joystick { display:none; position:absolute; width:80px; height:80px; border-radius:50%; border:2px solid rgba(255,255,255,.18); background:rgba(13,25,43,.48); }
     #stick { position:absolute; width:38px; height:38px; left:21px; top:21px; border-radius:50%; background:rgba(160,210,255,.55); }
     #announce { position:absolute; left:50%; top:18%; transform:translate(-50%,-50%); text-align:center; opacity:0; transition:.25s; text-shadow:0 4px 18px #000; }
@@ -76,11 +76,12 @@ const world={w:2200,h:1400};
 let cam={x:0,y:0};
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 const heroes={
- achilles:{name:'Achilles',role:'Duelist',icon:'⚔',color:'#55a8ff',maxHp:100,speed:230,qName:'Mending',qIcon:'✚',qCd:8,rName:'Shield Rush',rIcon:'◆',rCd:5,ultName:'Godspeed',ultIcon:'✦',ultCd:16},
- heracles:{name:'Heracles',role:'Juggernaut',icon:'♜',color:'#d99a42',maxHp:125,speed:205,qName:'Stone Wall',qIcon:'⬟',qCd:10,rName:'Club Slam',rIcon:'⚒',rCd:7,ultName:'Twelve Labors',ultIcon:'♛',ultCd:34},
- athena:{name:'Athena',role:'Guardian',icon:'♜',color:'#78aef4',maxHp:110,speed:215,qName:'Aegis Ward',qIcon:'⬟',qCd:9,rName:'Spear Volley',rIcon:'⌁',rCd:6,ultName:'Divine Strategy',ultIcon:'✦',ultCd:28},
- artemis:{name:'Artemis',role:'Marksman',icon:'☾',color:'#69d6a2',maxHp:88,speed:250,qName:'Leap',qIcon:'➜',qCd:6,rName:'Hunter Shot',rIcon:'➶',rCd:4,ultName:'Moonfall',ultIcon:'☄',ultCd:22},
- medusa:{name:'Medusa',role:'Controller',icon:'🐍',color:'#8ed16b',maxHp:96,speed:218,qName:'Venom Snare',qIcon:'⌇',qCd:8,rName:'Stone Gaze',rIcon:'◉',rCd:7,ultName:'Petrifying Wrath',ultIcon:'✺',ultCd:30}
+ achilles:{name:'Achilles',role:'Assassin',icon:'⚔',color:'#55a8ff',maxHp:100,speed:230,qName:'Mending',qIcon:'✚',qCd:8,rName:'Shield Rush',rIcon:'◆',rCd:5,ultName:'Godspeed',ultIcon:'✦',ultCd:16},
+ heracles:{name:'Heracles',role:'Bruiser',icon:'♜',color:'#d99a42',maxHp:125,speed:205,qName:'Stone Wall',qIcon:'⬟',qCd:10,rName:'Club Slam',rIcon:'⚒',rCd:7,ultName:'Twelve Labors',ultIcon:'♛',ultCd:34},
+ athena:{name:'Athena',role:'Tank',icon:'♜',color:'#78aef4',maxHp:140,speed:205,qName:'Aegis Ward',qIcon:'⬟',qCd:9,rName:'Spear Volley',rIcon:'⌁',rCd:6,ultName:'Divine Strategy',ultIcon:'✦',ultCd:28},
+ artemis:{name:'Artemis',role:'ADC',icon:'☾',color:'#69d6a2',maxHp:88,speed:250,qName:'Leap',qIcon:'➜',qCd:6,rName:'Hunter Shot',rIcon:'➶',rCd:4,ultName:'Moonfall',ultIcon:'☄',ultCd:22},
+ medusa:{name:'Medusa',role:'Mage',icon:'🐍',color:'#8ed16b',maxHp:96,speed:218,qName:'Venom Snare',qIcon:'⌇',qCd:8,rName:'Stone Gaze',rIcon:'◉',rCd:7,ultName:'Petrifying Wrath',ultIcon:'✺',ultCd:30},
+ apollo:{name:'Apollo',role:'Healer',icon:'☀',color:'#ffd66b',maxHp:105,speed:225,qName:'Solar Blessing',qIcon:'✚',qCd:8,rName:'Sun Bolt',rIcon:'✦',rCd:5,ultName:'Radiant Dawn',ultIcon:'☀',ultCd:26}
 };
 let selected='achilles';
 const fountains={blue:{x:170,y:700,r:58,team:'blue'},red:{x:2030,y:700,r:58,team:'red'}};
@@ -114,6 +115,7 @@ function sword(){
  else if(selected==='athena'){player.atkCd=h.rCd;let a=player.angle;for(let i=0;i<3;i++)projectiles.push({x:player.x+Math.cos(a+i*.12)*35,y:player.y+Math.sin(a+i*.12)*35,vx:Math.cos(a+i*.12)*560,vy:Math.sin(a+i*.12)*560,r:5,life:.9,team:'blue',damage:18})}
  else if(selected==='artemis'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*900,vy:Math.sin(a)*900,r:5,life:1.1,team:'blue',damage:44})}
  else if(selected==='medusa'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<150){e.hp-=34;e.slow=2.2;burst(e.x,e.y,'#8ed16b',10)}}
+ else if(selected==='apollo'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*780,vy:Math.sin(a)*780,r:6,life:1.1,team:'blue',damage:32})}
 }
 function heal(){
  let h=heroes[selected];if(player.healCd>0)return;player.healCd=h.qCd;
@@ -122,6 +124,7 @@ function heal(){
  else if(selected==='athena'){player.inv=2.2;burst(player.x,player.y,'#78aef4',18)}
  else if(selected==='artemis'){let a=player.angle;player.x+=Math.cos(a)*170;player.y+=Math.sin(a)*170;burst(player.x,player.y,'#69d6a2',16)}
  else if(selected==='medusa'){for(let e of enemies)if(dist(player,e)<180){e.hp-=18;e.slow=3.5;burst(e.x,e.y,'#8ed16b',14)}}
+ else if(selected==='apollo'){player.hp=Math.min(player.maxHp,player.hp+32);player.inv=Math.max(player.inv,.8);burst(player.x,player.y,'#ffd66b',20)}
 }
 function ult(){
  let h=heroes[selected];if(player.ultCd>0)return;player.ultCd=h.ultCd;
@@ -130,6 +133,7 @@ function ult(){
  else if(selected==='athena'){player.inv=4;player.hp=Math.min(player.maxHp,player.hp+45);burst(player.x,player.y,'#78aef4',32)}
  else if(selected==='artemis'){for(let i=0;i<12;i++){let a=i*Math.PI*2/12;projectiles.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*650,vy:Math.sin(a)*650,r:6,life:1.4,team:'blue',damage:28})}burst(player.x,player.y,'#69d6a2',30)}
  else if(selected==='medusa'){for(let e of enemies)if(dist(player,e)<240){e.hp-=75;e.slow=5;burst(e.x,e.y,'#8ed16b',15)}burst(player.x,player.y,'#8ed16b',30)}
+ else if(selected==='apollo'){player.hp=player.maxHp;player.inv=3;for(let e of enemies)if(dist(player,e)<320){e.hp-=70;e.flash=.2;burst(e.x,e.y,'#ffd66b',12)}burst(player.x,player.y,'#fff0a1',38)}
 }
 document.getElementById('heal').onclick=heal;document.getElementById('sword').onclick=sword;document.getElementById('ult').onclick=ult;
 function burst(x,y,c,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=40+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.45,c,r:2+Math.random()*3});}}
@@ -171,7 +175,8 @@ const heroLooks={
   heracles:{metal:'#a96a39',dark:'#573724',gold:'#e4bb67',cloth:'#754027',skin:'#d69a68'},
   athena:{metal:'#93acd0',dark:'#3c5272',gold:'#f1d992',cloth:'#526d98',skin:'#edc7a0'},
   artemis:{metal:'#66866d',dark:'#304a3d',gold:'#d5dca0',cloth:'#345b4a',skin:'#e9c39d'},
-  medusa:{metal:'#789c50',dark:'#34482e',gold:'#d5dc77',cloth:'#536735',skin:'#c99078'}
+  medusa:{metal:'#789c50',dark:'#34482e',gold:'#d5dc77',cloth:'#536735',skin:'#c99078'},
+  apollo:{metal:'#d0a84a',dark:'#704d25',gold:'#ffe18a',cloth:'#b85f32',skin:'#edc59a'}
 };
 function drawHeroModel(id,bob,flash){
   const s=heroLooks[id]||heroLooks.achilles, now=performance.now()/180;
@@ -209,6 +214,10 @@ function drawHeroModel(id,bob,flash){
     ctx.fillStyle='#c48b47';ctx.beginPath();ctx.moveTo(-10,-29+bob);for(let i=0;i<7;i++){let a=Math.PI+i*Math.PI/6;ctx.lineTo(Math.cos(a)*11,Math.sin(a)*9-26+bob);}ctx.closePath();ctx.fill();ctx.strokeStyle=s.gold;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=s.dark;ctx.fillRect(-7,-27+bob,15,3);
   }else if(id==='artemis'){
     ctx.fillStyle=s.dark;ctx.beginPath();ctx.moveTo(-11,-27+bob);ctx.quadraticCurveTo(-6,-40+bob,5,-36+bob);ctx.lineTo(11,-29+bob);ctx.lineTo(5,-28+bob);ctx.lineTo(-5,-31+bob);ctx.lineTo(-8,-21+bob);ctx.closePath();ctx.fill();ctx.strokeStyle=s.gold;ctx.lineWidth=1.2;ctx.stroke();
+  }else if(id==='apollo'){
+    ctx.fillStyle=s.gold;ctx.beginPath();ctx.ellipse(0,-34+bob,10,3,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff1a6';ctx.lineWidth=1.4;ctx.stroke();
+    for(let i=0;i<8;i++){let a=i*Math.PI*2/8;ctx.strokeStyle=s.gold;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(Math.cos(a)*8,-34+bob+Math.sin(a)*3);ctx.lineTo(Math.cos(a)*15,-34+bob+Math.sin(a)*7);ctx.stroke();}
+    ctx.fillStyle=s.dark;ctx.fillRect(-8,-29+bob,16,2);
   }else{
     ctx.fillStyle=s.dark;ctx.beginPath();ctx.moveTo(-8,-31+bob);for(let i=0;i<5;i++){ctx.quadraticCurveTo(-19+i*4,-38+Math.sin(now+i)*2+bob,-12+i*5,-27+bob);}ctx.lineTo(8,-27+bob);ctx.closePath();ctx.fill();
     for(let i=0;i<4;i++){ctx.strokeStyle=i%2?s.gold:'#9bd279';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7+i*3,-31+bob);ctx.quadraticCurveTo(-13+i*5,-38+Math.sin(now+i)*2+bob,-8+i*4,-41+bob);ctx.stroke();}
@@ -221,6 +230,10 @@ function drawHeroModel(id,bob,flash){
     ctx.strokeStyle='#6b4328';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(15,-2+bob);ctx.lineTo(34,-9+bob);ctx.stroke();ctx.fillStyle='#b98548';ctx.beginPath();ctx.ellipse(37,-11+bob,7,5,-.35,0,Math.PI*2);ctx.fill();ctx.strokeStyle=s.gold;ctx.lineWidth=1.4;ctx.stroke();ctx.beginPath();ctx.moveTo(34,-15+bob);ctx.lineTo(40,-7+bob);ctx.moveTo(39,-16+bob);ctx.lineTo(43,-10+bob);ctx.stroke();
   }else if(id==='artemis'){
     ctx.strokeStyle=s.gold;ctx.lineWidth=2.3;ctx.beginPath();ctx.moveTo(19,-17+bob);ctx.quadraticCurveTo(36,-3+bob,19,10+bob);ctx.stroke();ctx.strokeStyle='#e3ead3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(19,-17+bob);ctx.lineTo(19,10+bob);ctx.stroke();ctx.strokeStyle=s.metal;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(14,-2+bob);ctx.lineTo(39,-6+bob);ctx.stroke();ctx.fillStyle=s.gold;ctx.beginPath();ctx.moveTo(39,-6+bob);ctx.lineTo(34,-8+bob);ctx.lineTo(35,-4+bob);ctx.closePath();ctx.fill();
+  }else if(id==='apollo'){
+    ctx.strokeStyle=s.dark;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-8+bob);ctx.lineTo(29,18+bob);ctx.stroke();ctx.strokeStyle=s.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(15,-8+bob);ctx.lineTo(29,18+bob);ctx.stroke();
+    ctx.fillStyle=s.gold;ctx.beginPath();ctx.arc(15,-11+bob,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff5b0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(15,-11+bob,4,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle='#fff4ae';ctx.beginPath();ctx.arc(15,-11+bob,2,0,Math.PI*2);ctx.fill();
   }else{
     ctx.strokeStyle=s.dark;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(15,-10+bob);ctx.lineTo(23,16);ctx.stroke();ctx.strokeStyle=s.gold;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(15,-10+bob);ctx.lineTo(23,16);ctx.stroke();ctx.fillStyle='#a5d46e';ctx.beginPath();ctx.arc(15,-11+bob,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f6edb1';ctx.beginPath();ctx.arc(16,-11+bob,1.5,0,Math.PI*2);ctx.fill();
   }
