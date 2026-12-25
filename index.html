@@ -38,18 +38,50 @@ const orb=(cx,cy,rx,ry,light,mid,dark)=>{let g=x.createRadialGradient(cx-rx*.34,
 // Soft contact shadow and a layered, cloth-backed silhouette.
 let sh=x.createRadialGradient(1,15,2,1,15,28);sh.addColorStop(0,'rgba(0,0,0,.42)');sh.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sh;x.beginPath();x.ellipse(1,16,28,11,0,0,Math.PI*2);x.fill();
 if(heroIndex===1){x.fillStyle='#492b35';x.beginPath();x.moveTo(-9,-12);x.quadraticCurveTo(-20,-3,-13,11);x.quadraticCurveTo(-6,7,-4,-1);x.closePath();x.fill()}else if(heroIndex===2){x.fillStyle='#253c60';x.beginPath();x.moveTo(-9,-12);x.quadraticCurveTo(-17,-1,-15,12);x.quadraticCurveTo(0,16,15,11);x.lineTo(10,-10);x.closePath();x.fill()}
-// Legs have tapered armor, joints, and rounded leather boots.
-x.lineCap='round';x.lineJoin='round';x.strokeStyle=heroIndex===2?'#263b5a':'#292c2d';x.lineWidth=5.7;x.beginPath();x.moveTo(-5,2);x.quadraticCurveTo(-7,7,-9+stride*.35,12);x.moveTo(5,2);x.quadraticCurveTo(7,7,9-stride*.35,12);x.stroke();orb(-9+stride*.35,13,6,3.5,'#655343','#302b28','#171a1b');orb(9-stride*.35,13,6,3.5,'#655343','#302b28','#171a1b');
-// Rear arm, under-tunic, and torso are drawn as soft silhouettes rather than polygons.
-x.strokeStyle=heroIndex===2?'#344d70':heroIndex===1?'#59343a':'#2d4140';x.lineWidth=7;x.beginPath();x.moveTo(-10,-7);x.quadraticCurveTo(-17,-2,-12,4);x.stroke();orb(-12,4,3.3,3.8,h.accent,'#805d49','#493a35');
+// Anatomical lower legs: knees, greaves, articulated ankles and hero-specific boots/feet.
+x.lineCap='round';x.lineJoin='round';
+const leg=(sx,off,side)=>{
+ let kneeY=5+off*.18,ankX=sx+stride*side*.35,ankY=10;
+ x.strokeStyle=heroIndex===2?'#263b5a':'#25292b';x.lineWidth=6.1;x.beginPath();x.moveTo(sx*.55,2);x.quadraticCurveTo(sx*.8,kneeY,ankX,ankY);x.stroke();
+ orb(sx*.72,kneeY,3.1,2.8,heroIndex===2?'#7188a3':'#7a7264','#454a48','#202527');
+ orb(ankX,ankY,2.8,3.2,heroIndex===2?'#667d99':'#5b5147','#353433','#191c1d');
+ x.save();x.translate(ankX,ankY);x.rotate(side*(heroIndex===1?.12:-.06));
+ if(heroIndex===1){
+  x.fillStyle='#2a2023';x.beginPath();x.moveTo(-4,-3);x.quadraticCurveTo(-6,1,-5,5);x.quadraticCurveTo(-1,7,6,5);x.quadraticCurveTo(8,3,5,-2);x.closePath();x.fill();
+  x.strokeStyle='#ad7658';x.lineWidth=.8;x.beginPath();x.moveTo(-4,1);x.quadraticCurveTo(0,4,5,1);x.stroke();
+  x.strokeStyle='#17191a';x.lineWidth=1.1;for(let i=0;i<3;i++){x.beginPath();x.moveTo(-2+i*2.2,4);x.lineTo(-1+i*2.2,7);x.stroke()}
+ }else if(heroIndex===2){
+  orb(0,1,6.1,3.8,'#71879d','#3d5268','#1d2b3b');
+  x.fillStyle='#182738';x.beginPath();x.moveTo(-5,1);x.quadraticCurveTo(-7,5,-4,7);x.quadraticCurveTo(1,8,6,5);x.lineTo(5,0);x.closePath();x.fill();
+  x.strokeStyle='#b9d7d4';x.lineWidth=.7;x.beginPath();x.moveTo(-4,2);x.lineTo(4,4);x.stroke();
+ }else{
+  x.fillStyle='#382e27';x.beginPath();x.moveTo(-5,-3);x.quadraticCurveTo(-7,1,-5,5);x.quadraticCurveTo(-1,8,7,5);x.quadraticCurveTo(9,3,5,-2);x.closePath();x.fill();
+  x.fillStyle='#76624c';x.beginPath();x.moveTo(-4,-2);x.quadraticCurveTo(0,-4,4,-2);x.lineTo(3,1);x.quadraticCurveTo(0,3,-3,1);x.closePath();x.fill();
+  x.strokeStyle='#c7b58c';x.lineWidth=.8;x.beginPath();x.moveTo(-3,4);x.lineTo(5,3);x.stroke();
+  x.fillStyle='#181b1c';for(let i=0;i<3;i++){x.beginPath();x.ellipse(-2+i*2.7,6,1.1,1.7,.15,0,7);x.fill()}
+ }
+ x.restore();
+};
+leg(-9,-stride*.35,-1);leg(9,stride*.35,1);
+// Rear arm and an anatomically shaped open hand with palm, knuckles and five fingers.
+x.strokeStyle=heroIndex===2?'#344d70':heroIndex===1?'#59343a':'#2d4140';x.lineWidth=7;x.beginPath();x.moveTo(-10,-7);x.quadraticCurveTo(-17,-2,-12,4);x.stroke();
+orb(-12,4,3.3,3.8,h.accent,'#805d49','#493a35');
+x.save();x.translate(-12,4);x.rotate(-.55);x.fillStyle=heroIndex===2?'#7d9bb1':'#9a7155';x.beginPath();x.moveTo(-3,-2);x.quadraticCurveTo(-5,2,-3,5);x.quadraticCurveTo(1,7,4,3);x.lineTo(3,-2);x.closePath();x.fill();
+for(let i=0;i<5;i++){let fx=-3+i*1.5,fy=4+(i===1||i===3?1:0);x.strokeStyle=heroIndex===2?'#7899ad':'#a47b5c';x.lineWidth=1.05;x.beginPath();x.moveTo(fx,1);x.quadraticCurveTo(fx-.5,fy+2,fx+(i-2)*.15,fy+5);x.stroke();x.fillStyle='rgba(255,220,175,.45)';x.beginPath();x.arc(fx,fy+5,.55,.1,6.1);x.fill()}x.restore();
 let torso=x.createLinearGradient(-13,-13,14,12);torso.addColorStop(0,heroIndex===2?'#526c91':heroIndex===1?'#96545a':'#536763');torso.addColorStop(.42,h.color);torso.addColorStop(1,heroIndex===2?'#1c304e':heroIndex===1?'#40252d':'#192a2b');x.fillStyle=torso;x.beginPath();x.moveTo(-10,-13);x.quadraticCurveTo(-15,-12,-15,-5);x.quadraticCurveTo(-14,5,-10,9);x.quadraticCurveTo(0,13,10,9);x.quadraticCurveTo(15,4,14,-6);x.quadraticCurveTo(13,-13,8,-13);x.quadraticCurveTo(0,-17,-10,-13);x.fill();
 x.strokeStyle='rgba(255,231,180,.3)';x.lineWidth=1;x.beginPath();x.moveTo(-10,-10);x.quadraticCurveTo(-13,-2,-9,7);x.moveTo(10,-9);x.quadraticCurveTo(13,-2,9,7);x.stroke();
 // Curved breastplate, engraved seams and specular edge lighting.
 x.fillStyle=heroIndex===2?'#425d7c':heroIndex===1?'#633a43':'#344b49';x.beginPath();x.moveTo(-8,-10);x.quadraticCurveTo(0,-14,8,-9);x.quadraticCurveTo(11,-2,7,4);x.quadraticCurveTo(0,8,-7,4);x.quadraticCurveTo(-11,-2,-8,-10);x.fill();x.strokeStyle='rgba(232,198,126,.72)';x.lineWidth=1;x.beginPath();x.moveTo(-7,-8);x.quadraticCurveTo(0,-10,7,-8);x.moveTo(0,-7);x.lineTo(0,4);x.stroke();orb(-12,-8,4.6,4,'#b7a071','#59604f','#202b2c');orb(12,-8,4.6,4,'#b7a071','#59604f','#202b2c');
-// Forward arm bends naturally to the weapon grip.
+// Mythic shoulder blades and rune cuts extend the silhouette beyond ordinary armor.
+if(heroIndex===0){x.fillStyle='rgba(224,197,132,.58)';x.beginPath();x.moveTo(-14,-10);x.quadraticCurveTo(-19,-17,-16,-22);x.quadraticCurveTo(-12,-17,-10,-12);x.closePath();x.fill();x.beginPath();x.moveTo(14,-10);x.quadraticCurveTo(19,-17,16,-22);x.quadraticCurveTo(12,-17,10,-12);x.closePath();x.fill();x.strokeStyle='rgba(255,235,169,.8)';x.lineWidth=.7;x.beginPath();x.moveTo(-15,-12);x.lineTo(-16,-19);x.moveTo(15,-12);x.lineTo(16,-19);x.stroke()}else if(heroIndex===1){x.strokeStyle='rgba(238,174,102,.72)';x.lineWidth=1.2;x.beginPath();x.moveTo(-14,-13);x.quadraticCurveTo(-20,-18,-18,-25);x.moveTo(14,-12);x.quadraticCurveTo(20,-17,19,-23);x.stroke()}else{x.fillStyle='#607d96';x.beginPath();x.moveTo(-13,-10);x.quadraticCurveTo(-21,-13,-22,-20);x.quadraticCurveTo(-17,-18,-11,-13);x.closePath();x.fill();x.beginPath();x.moveTo(13,-10);x.quadraticCurveTo(21,-13,22,-20);x.quadraticCurveTo(17,-18,11,-13);x.closePath();x.fill();x.strokeStyle='#c7ddd5';x.lineWidth=.8;x.beginPath();x.moveTo(-16,-14);x.lineTo(-20,-18);x.moveTo(16,-14);x.lineTo(20,-18);x.stroke()}
+// Forward arm bends naturally to a distinct weapon grip, with visible palm and curled fingers.
 x.strokeStyle=heroIndex===2?'#38557a':heroIndex===1?'#75464b':'#344a47';x.lineWidth=6.4;x.beginPath();x.moveTo(11,-7);x.quadraticCurveTo(18,-5,18,0);x.quadraticCurveTo(20,3,22,3);x.stroke();orb(22,3,3,3.2,h.accent,'#8b654e','#4a3831');
+x.save();x.translate(22,3);x.rotate(heroIndex===1?.45:.1);x.fillStyle=heroIndex===2?'#6f8da5':'#9a7155';x.beginPath();x.moveTo(-3,-3);x.quadraticCurveTo(-5,0,-4,4);x.quadraticCurveTo(-1,7,4,5);x.quadraticCurveTo(7,2,4,-2);x.closePath();x.fill();
+for(let i=0;i<4;i++){let fy=4-i*.45;x.strokeStyle='rgba(246,210,169,.7)';x.lineWidth=.9;x.beginPath();x.moveTo(-1+i*1.45,3);x.quadraticCurveTo(.5+i*1.15,fy+2,1+i*.7,fy+4);x.stroke()}x.restore();
 // Neck, face, ear, and hair use shaded volumes with a readable side-facing profile.
 orb(1,-14,5.4,5,h.accent,'#a16e52','#5a4238');orb(2,-21,8.3,9.7,'#f0c99e',h.accent,'#76503f');orb(8,-20,2.4,3.4,'#e1aa80','#a96f50','#624335');
+// Elongated ear ridges and hero-specific facial rune accents.
+if(heroIndex===0){x.strokeStyle='rgba(246,220,158,.9)';x.lineWidth=.7;x.beginPath();x.moveTo(-6,-22);x.quadraticCurveTo(-9,-24,-7,-27);x.moveTo(8,-17);x.lineTo(10,-20);x.stroke()}else if(heroIndex===1){x.fillStyle='#2a1d20';x.beginPath();x.moveTo(-7,-20);x.quadraticCurveTo(-11,-22,-9,-27);x.quadraticCurveTo(-6,-24,-5,-21);x.fill();x.strokeStyle='#efb75d';x.lineWidth=.6;x.beginPath();x.moveTo(3,-27);x.lineTo(5,-23);x.lineTo(8,-24);x.stroke()}else{x.strokeStyle='rgba(177,224,215,.9)';x.lineWidth=.8;x.beginPath();x.moveTo(-7,-18);x.quadraticCurveTo(-10,-21,-8,-25);x.moveTo(-5,-17);x.lineTo(-7,-14);x.stroke()}
 x.fillStyle=h.hair;x.beginPath();if(heroIndex===1){x.moveTo(-6,-26);x.quadraticCurveTo(-3,-34,5,-31);x.quadraticCurveTo(14,-29,13,-18);x.quadraticCurveTo(10,-23,6,-24);x.quadraticCurveTo(1,-20,-5,-19);x.closePath()}else{x.moveTo(-6,-24);x.quadraticCurveTo(-7,-33,2,-32);x.quadraticCurveTo(11,-32,12,-24);x.quadraticCurveTo(9,-26,6,-25);x.quadraticCurveTo(1,-28,-3,-23);x.closePath()}x.fill();x.strokeStyle='rgba(255,231,195,.22)';x.lineWidth=1;x.beginPath();x.moveTo(-2,-29);x.quadraticCurveTo(3,-32,7,-29);x.stroke();
 if(heroIndex===2){x.fillStyle='#d0c9b7';x.beginPath();x.moveTo(-4,-17);x.quadraticCurveTo(3,-13,9,-18);x.lineTo(6,-9);x.quadraticCurveTo(2,-7,-2,-11);x.closePath();x.fill()}
 x.fillStyle='#302921';x.beginPath();x.ellipse(7,-21,1.4,.85,0,0,Math.PI*2);x.fill();x.strokeStyle='rgba(58,35,28,.7)';x.lineWidth=.7;x.beginPath();x.moveTo(5,-23);x.quadraticCurveTo(7,-24,9,-23);x.stroke();
