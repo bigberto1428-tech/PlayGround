@@ -21,6 +21,9 @@
   <main>
     <section class="hero-panel">
       <canvas id="planet-canvas" aria-label="Alien planet landscape"></canvas>
+      <div class="crosshair"></div>
+      <div class="interaction-label" id="interaction-label">MINE FERRO VEIN · E</div>
+      <div class="world-controls" aria-label="Movement controls"><button class="world-key" id="move-left">◀</button><button class="world-key" id="move-forward">▲</button><button class="world-key" id="move-back">▼</button><button class="world-key" id="move-right">▶</button></div>
       <div class="sky-wash"></div>
       <div class="scene-topline"><span class="location-tag"><span class="location-icon">⌖</span> CRASH SITE · SECTOR 4</span><span class="weather-tag"><span class="weather-icon">◒</span> DUST WIND <b>LOW</b></span></div>
       <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> THE LONG WAY HOME</div><h1>Stranded.<br><em>Not finished.</em></h1><p>Your ship is in pieces. The horizon is full of possibility.<br>Make this place a way back.</p></div>
@@ -53,6 +56,9 @@
 </div>
 <div class="modal-backdrop" id="help-modal" hidden><section class="help-modal"><button class="modal-close" id="close-help" aria-label="Close">×</button><div class="eyebrow"><span class="eyebrow-line"></span> FIELD MANUAL</div><h2>One planet.<br><em>One way home.</em></h2><p>Mine the glowing ferro vein to gather ore. Spend materials on workshop upgrades to automate production and improve your mining yield.</p><p>Gather <b>100 ore</b> to repair the hull, <b>30 ion crystals</b> to rebuild the jump core, and <b>50 fuel</b> to launch the Odyssey.</p><p class="manual-note"><span>✦</span> Your progress saves automatically on this device.</p><button class="modal-okay" id="okay-help">GOT IT <span>↗</span></button></section></div>
 <div class="victory-overlay" id="victory-overlay" hidden><div class="victory-card"><div class="victory-stars">✦　·　✧</div><div class="eyebrow"><span class="eyebrow-line"></span> FLIGHT RECORDER · FINAL ENTRY</div><h2>You made it<br><em>home.</em></h2><p>The stars open up. Khepri fades to a speck behind the Odyssey. For the first time in a long while, you are not alone.</p><div class="victory-stamp">MISSION COMPLETE <span>✦</span></div><button id="continue-button" class="modal-okay">KEEP EXPLORING <span>↗</span></button></div></div>
-<script src="game.js"></script>
+<script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module" src="game.js"></script>
 </body>
 </html>
