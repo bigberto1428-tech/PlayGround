@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111921">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23111921' stroke='%23e2a66f'/%3E%3Cpath d='M10 21 15 9l2 7 5-4-4 11-2-7z' fill='%23e2a66f'/%3E%3C/svg%3E">
+<title>LAST LIGHT — A stranded world</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Last Light home"><span class="brand-mark"><i></i><i></i><i></i></span><span>OUTPOST <b>09</b></span></a>
+    <div class="top-center"><span class="signal-dot"></span><span id="planet-label">KHEPRI • FRONTIER SECTOR</span><span class="top-divider"></span><span id="cycle-label">SOL 01 · 06:42</span></div>
+    <div class="top-actions"><span class="save-status"><span class="save-dot"></span> AUTO-SAVED</span><button class="icon-button" id="sound-toggle" title="Toggle ambience" aria-label="Toggle ambience">♫</button><button class="icon-button" id="help-button" title="How to play" aria-label="How to play">?</button></div>
+  </header>
+  <main>
+    <section class="hero-panel">
+      <canvas id="planet-canvas" aria-label="Alien planet landscape"></canvas>
+      <div class="sky-wash"></div>
+      <div class="scene-topline"><span class="location-tag"><span class="location-icon">⌖</span> CRASH SITE · SECTOR 4</span><span class="weather-tag"><span class="weather-icon">◒</span> DUST WIND <b>LOW</b></span></div>
+      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> THE LONG WAY HOME</div><h1>Stranded.<br><em>Not finished.</em></h1><p>Your ship is in pieces. The horizon is full of possibility.<br>Make this place a way back.</p></div>
+      <div class="crash-caption"><span class="caption-pulse"></span><span id="ship-caption">WRECKAGE SIGNAL: WEAK</span></div>
+      <div class="scene-bottom"><div class="planet-meta"><span class="meta-label">LOCAL TIME</span><b id="local-time">06:42</b><span class="meta-separator"></span><span class="meta-label">TEMP</span><b>−18° C</b></div><div class="scene-tip"><span>⌁</span> TAP THE GLOWING VEIN TO MINE</div></div>
+      <button class="mine-hotspot" id="mine-button" aria-label="Mine nearby mineral vein"><span class="hotspot-ring"></span><span class="hotspot-core">✦</span><span class="mine-label">MINE VEIN <small>+<b id="mine-amount">1</b> ORE</small></span></button>
+      <div class="toast" id="toast" role="status"></div>
+    </section>
+    <section class="resource-strip" aria-label="Resources">
+      <div class="resource-intro"><span class="resource-label">FIELD INVENTORY</span><span class="inventory-limit">STOWED LOCALLY</span></div>
+      <div class="resource-card"><span class="resource-icon ore-icon">◈</span><span class="resource-info"><span>FERRO ORE</span><b id="ore-count">0</b></span><span class="resource-rate" id="ore-rate">+0 / sec</span></div>
+      <div class="resource-card"><span class="resource-icon crystal-icon">✧</span><span class="resource-info"><span>ION CRYSTAL</span><b id="crystal-count">0</b></span><span class="resource-rate" id="crystal-rate">+0 / sec</span></div>
+      <div class="resource-card"><span class="resource-icon fuel-icon">◉</span><span class="resource-info"><span>VOLATILE FUEL</span><b id="fuel-count">0</b></span><span class="resource-rate" id="fuel-rate">+0 / sec</span></div>
+      <div class="resource-card energy-card"><span class="resource-icon energy-icon">ϟ</span><span class="resource-info"><span>SHIP INTEGRITY</span><b><span id="integrity-count">0</span><small>%</small></b></span><div class="integrity-mini"><i id="integrity-mini-fill"></i></div></div>
+    </section>
+    <section class="workshop-section">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SURVIVAL PROTOCOL</div><h2>Build your way <em>out.</em></h2></div><div class="heading-note"><span class="note-spark">✳</span><span>Every upgrade brings the ship closer to flight.</span></div></div>
+      <div class="workshop-grid">
+        <section class="upgrade-panel" aria-label="Workshop upgrades"><div class="panel-heading"><div><span class="panel-kicker">FIELD WORKSHOP</span><h3>Available upgrades</h3></div><span class="upgrade-count" id="upgrade-count">01 / 06</span></div><div class="upgrade-list" id="upgrade-list"></div></section>
+        <aside class="ship-panel"><div class="ship-panel-top"><span class="panel-kicker">PRIMARY OBJECTIVE</span><span class="objective-status"><span></span> IN PROGRESS</span></div><h3>Repair the <em>Odyssey.</em></h3><p>Patch the hull, restore the core, and fuel the jump drive. Then go home.</p>
+          <div class="ship-illustration" aria-hidden="true"><div class="ship-glow"></div><div class="ship-orbit orbit-one"></div><div class="ship-orbit orbit-two"></div><div class="ship-body"><span class="ship-wing wing-left"></span><span class="ship-wing wing-right"></span><span class="ship-nose"></span><span class="ship-window"></span><span class="ship-flame"></span></div><span class="ship-star star-a">✦</span><span class="ship-star star-b">·</span><span class="ship-star star-c">✧</span></div>
+          <div class="integrity-row"><div><span>HULL INTEGRITY</span><b id="hull-label">0%</b></div><span id="hull-parts">0 / 100</span></div><div class="progress-track"><i id="hull-fill"></i><span class="progress-glint"></span></div>
+          <div class="objective-checklist"><div class="check-row" id="check-hull"><span class="checkmark">✓</span><span>Reinforce hull plating</span><span class="objective-progress"><b id="check-hull-label">0 / 100</b><button class="task-button" id="repair-hull" title="Spend 10 ferro ore">−10 ◈</button></span></div><div class="check-row" id="check-core"><span class="checkmark">✓</span><span>Rebuild jump core</span><span class="objective-progress"><b id="check-core-label">0 / 30</b><button class="task-button" id="repair-core" title="Spend 5 ion crystals">−5 ✧</button></span></div><div class="check-row" id="check-fuel"><span class="checkmark">✓</span><span>Load launch fuel</span><span class="objective-progress"><b id="check-fuel-label">0 / 50</b><button class="task-button" id="load-fuel" title="Spend 10 volatile fuel">−10 ◉</button></span></div></div>
+          <button class="launch-button" id="launch-button" disabled><span>⌁</span> LAUNCH SEQUENCE <span class="button-arrow">↗</span></button><div class="launch-hint" id="launch-hint">COMPLETE ALL SYSTEMS TO DEPART</div>
+        </aside>
+      </div>
+    </section>
+    <footer><span>ODYSSEY FLIGHT RECORDER <b>·</b> SURVIVOR LOG #0001</span><span>NO SIGNAL. NO RESCUE. JUST YOU.</span></footer>
+  </main>
+</div>
+<div class="modal-backdrop" id="help-modal" hidden><section class="help-modal"><button class="modal-close" id="close-help" aria-label="Close">×</button><div class="eyebrow"><span class="eyebrow-line"></span> FIELD MANUAL</div><h2>One planet.<br><em>One way home.</em></h2><p>Mine the glowing ferro vein to gather ore. Spend materials on workshop upgrades to automate production and improve your mining yield.</p><p>Gather <b>100 ore</b> to repair the hull, <b>30 ion crystals</b> to rebuild the jump core, and <b>50 fuel</b> to launch the Odyssey.</p><p class="manual-note"><span>✦</span> Your progress saves automatically on this device.</p><button class="modal-okay" id="okay-help">GOT IT <span>↗</span></button></section></div>
+<div class="victory-overlay" id="victory-overlay" hidden><div class="victory-card"><div class="victory-stars">✦　·　✧</div><div class="eyebrow"><span class="eyebrow-line"></span> FLIGHT RECORDER · FINAL ENTRY</div><h2>You made it<br><em>home.</em></h2><p>The stars open up. Khepri fades to a speck behind the Odyssey. For the first time in a long while, you are not alone.</p><div class="victory-stamp">MISSION COMPLETE <span>✦</span></div><button id="continue-button" class="modal-okay">KEEP EXPLORING <span>↗</span></button></div></div>
+<script src="game.js"></script>
+</body>
+</html>
