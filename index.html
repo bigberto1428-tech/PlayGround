@@ -47,6 +47,23 @@
     #announce h1 { margin:0; font-size:42px; letter-spacing:3px; } #announce p { margin:5px 0; color:#ffd56a; font-weight:900; }
     #gameOver { display:none; position:absolute; inset:0; background:rgba(3,8,18,.75); pointer-events:auto; align-items:center; justify-content:center; flex-direction:column; }
     #gameOver h1 { font-size:54px; margin:0 0 12px; } #gameOver button { border:0; border-radius:9px; padding:14px 28px; background:#63aaff; color:white; font-weight:900; cursor:pointer; }
+    #shopButton { position:absolute; left:108px; bottom:16px; pointer-events:auto; z-index:5; height:44px; padding:0 14px; border-radius:8px; border:1px solid rgba(255,218,126,.38); background:linear-gradient(150deg,#62451e,#211833); color:#ffe4a3; font-weight:900; cursor:pointer; box-shadow:0 8px 22px rgba(0,0,0,.38); }
+    #gold { position:absolute; left:18px; top:74px; height:28px; min-width:76px; border-radius:6px; background:rgba(4,10,22,.78); border:1px solid rgba(255,220,112,.18); color:#ffe38a; display:flex; align-items:center; gap:7px; padding:0 10px; font-size:12px; font-weight:900; }
+    #shop { position:absolute; left:18px; bottom:78px; width:min(520px,calc(100vw - 36px)); max-height:min(610px,calc(100vh - 140px)); z-index:12; display:none; pointer-events:auto; border:1px solid rgba(255,218,126,.22); border-radius:12px; background:linear-gradient(150deg,rgba(12,20,35,.97),rgba(24,20,38,.97)); box-shadow:0 18px 55px rgba(0,0,0,.55); overflow:hidden; }
+    #shop.open { display:block; }
+    #shopHead { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.09); }
+    #shopHead strong { color:#ffe4a3; letter-spacing:1.5px; } #shopHead button { border:0; background:transparent; color:#b9c9df; font-size:20px; cursor:pointer; }
+    #shopTabs { display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.06); }
+    .shopTab { border:1px solid rgba(255,255,255,.1); border-radius:6px; background:#111a2b; color:#bcd0ea; padding:7px 10px; font-weight:800; cursor:pointer; }
+    .shopTab.active { border-color:#d0ad63; color:#ffe3a1; background:#332819; }
+    #itemGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:10px; max-height:390px; overflow-y:auto; }
+    .itemCard { position:relative; min-height:92px; border:1px solid rgba(255,255,255,.1); border-radius:8px; background:rgba(255,255,255,.045); color:white; padding:9px 9px 9px 78px; cursor:pointer; text-align:left; }
+    .itemCard:hover { border-color:var(--item); transform:translateY(-1px); } .itemCard.owned { opacity:.72; border-color:#67dc9b; }
+    .itemIcon { position:absolute; left:9px; top:9px; width:58px; height:58px; border-radius:50%; border:2px solid var(--item); display:grid; place-items:center; background:radial-gradient(circle at 35% 30%,#fff7,#17213a 65%); font-size:28px; }
+    .itemName { font-size:13px; font-weight:900; } .itemType { font-size:9px; letter-spacing:1px; color:var(--item); font-weight:900; } .itemStats { color:#cddbea; font-size:10px; line-height:1.35; margin-top:5px; } .itemCost { color:#ffe18a; font-size:11px; font-weight:900; margin-top:5px; }
+    #inventory { display:flex; gap:5px; position:absolute; right:18px; bottom:92px; pointer-events:auto; z-index:4; }
+    .inventorySlot { width:38px; height:38px; border-radius:7px; border:1px solid rgba(255,255,255,.18); background:rgba(5,10,20,.84); display:grid; place-items:center; color:white; font-size:18px; box-shadow:0 5px 14px rgba(0,0,0,.3); }
+    @media(max-width:760px), (pointer:coarse) { #shopButton { left:82px; bottom:82px; height:38px; } #gold { top:48px; left:12px; } #inventory { right:8px; bottom:70px; } .inventorySlot { width:32px;height:32px;font-size:15px;} #itemGrid { grid-template-columns:1fr;} }
     @media (max-width:760px), (pointer:coarse) { #stats { display:none; } #portrait { width:58px; height:58px; left:12px; bottom:12px; } #portrait:after { display:none; } #abilities { right:8px; bottom:10px; gap:5px; } .ability { width:52px;height:52px;font-size:17px; } .ability.small { width:42px;height:42px; } #hpWrap { bottom:14px;width:min(220px,34vw); } #topbar { top:8px; gap:5px; } .score { min-width:70px;height:32px;font-size:13px; } #timer { height:32px;min-width:54px;font-size:12px; } #joystick,#dashMove { display:block; } #joystick { left:18px; bottom:95px; } }
   </style>
 </head>
@@ -55,6 +72,14 @@
 <div id="hud">
   <div id="heroPicker"><div class="pickerPanel"><h1>CHOOSE YOUR MYTHIC HERO</h1><p>Each champion has a unique skill kit and ultimate</p><div id="heroCards"></div><button id="startHero">ENTER THE ARENA</button></div></div>
   <div id="stats"><div class="stat">⚔ <span id="kills">0</span></div><div class="stat">☠ <span id="deaths">0</span></div></div>
+  <div id="gold">◆ <span id="goldAmount">450</span></div>
+  <button id="shopButton">SHOP</button>
+  <div id="shop">
+    <div id="shopHead"><strong>OLYMPUS ARMORY</strong><button id="shopClose" aria-label="Close shop">×</button></div>
+    <div id="shopTabs"><button class="shopTab active" data-tab="components">COMPONENTS</button><button class="shopTab" data-tab="magic">MAGICAL</button><button class="shopTab" data-tab="physical">PHYSICAL</button></div>
+    <div id="itemGrid"></div>
+  </div>
+  <div id="inventory"></div>
   <div id="topbar"><div class="score blue">◆ <span id="blueScore">0</span></div><div id="timer">03:00</div><div class="score red"><span id="redScore">0</span> ◆</div></div>
   <div id="portrait"></div>
   <div id="hpWrap"><div id="hpText"><span id="hpNum">100</span> / 100</div><div id="hp"><div id="hpFill"></div></div></div>
@@ -85,7 +110,7 @@ const heroes={
 };
 let selected='achilles';
 const fountains={blue:{x:170,y:700,r:58,team:'blue'},red:{x:2030,y:700,r:58,team:'red'}};
-let player={x:fountains.blue.x,y:fountains.blue.y,r:24,hp:100,maxHp:100,angle:0,atkCd:0,healCd:0,ultCd:0,speed:230,kills:0,deaths:0,flash:0,inv:0,walk:0,slow:0,healTick:0};
+let player={x:fountains.blue.x,y:fountains.blue.y,r:24,hp:100,maxHp:100,angle:0,atkCd:0,healCd:0,ultCd:0,speed:230,kills:0,deaths:0,flash:0,inv:0,walk:0,slow:0,healTick:0,gold:450,items:[],baseDamage:24,baseMaxHp:100,baseSpeed:230,magicalPower:0,healAmp:0};
 let enemies=[], allists=[], particles=[], projectiles=[];
 const lanes=[430,700,970];
 function spawnEnemy(){ for(let i=0;i<3;i++){ enemies.push({type:'minion',team:'red',x:1850,y:lanes[i]+(Math.random()*100-50),r:14,hp:48,maxHp:48,atkCd:Math.random(),speed:52+Math.random()*10,angle:0,flash:0}); } }
@@ -100,13 +125,45 @@ const camps=[
  {x:1130,y:1180,type:'harpy',team:'neutral',r:25,hp:180,maxHp:180,respawn:0,flash:0}
 ];
 let towers=[...lanes.map(y=>({x:390,y,team:'blue',hp:360,maxHp:360,r:28,atkCd:0,flash:0})),...lanes.map(y=>({x:1810,y,team:'red',hp:360,maxHp:360,r:28,atkCd:0,flash:0}))];
+
+const armory={
+ components:[
+  {id:'edge',name:'Bronze Edge',icon:'⚔',cost:260,color:'#d9a85a',type:'PHYSICAL',stats:'+12 physical power',kind:'damage',amount:12},
+  {id:'glyph',name:'Starlight Glyph',icon:'✦',cost:260,color:'#72baff',type:'MAGICAL',stats:'+14 magical power',kind:'magic',amount:14},
+  {id:'boots',name:'Winged Sandals',icon:'👟',cost:240,color:'#79dbc1',type:'MOVEMENT',stats:'+18 movement speed',kind:'speed',amount:18},
+  {id:'ward',name:'Titan Ward',icon:'⬟',cost:300,color:'#8bd1a1',type:'DEFENSE',stats:'+35 maximum health',kind:'hp',amount:35},
+  {id:'heart',name:'Sunstone',icon:'♦',cost:220,color:'#ffcf70',type:'SUSTAIN',stats:'+18 health + heal amp',kind:'heal',amount:18}
+ ],
+ magic:[
+  {id:'pyre',name:'Pyre of Apollo',icon:'☀',cost:520,color:'#ffd66b',type:'MAGICAL COMPLETED',stats:'Magical power + gods heal 20%',kind:'magic',amount:26,recipe:['glyph','heart'],synergy:['apollo','medusa'],synergyText:'+8 magic for Apollo or Medusa'},
+  {id:'aegisStaff',name:'Athena’s Aegis Staff',icon:'♜',cost:560,color:'#78aef4',type:'MAGICAL COMPLETED',stats:'Health + invulnerability on Q',kind:'hp',amount:55,recipe:['glyph','ward'],synergy:['athena'],synergyText:'Aegis Ward lasts +1.2s'},
+  {id:'starWrath',name:'Star Wrath',icon:'✺',cost:480,color:'#9e91ff',type:'MAGICAL COMPLETED',stats:'Massive magical power',kind:'magic',amount:38,recipe:['glyph','glyph'],synergy:['medusa','apollo'],synergyText:'+12 magic for Mage/Healer'}
+ ],
+ physical:[
+  {id:'godslayer',name:'Godslayer Blade',icon:'🗡',cost:520,color:'#efb85e',type:'PHYSICAL COMPLETED',stats:'+34 attack power',kind:'damage',amount:34,recipe:['edge','edge'],synergy:['achilles','artemis'],synergyText:'+10 damage for Achilles or Artemis'},
+  {id:'labors',name:'Twelve Labors',icon:'♛',cost:580,color:'#d99a42',type:'PHYSICAL COMPLETED',stats:'Damage + health + ultimate',kind:'damage',amount:28,recipe:['edge','ward','heart'],synergy:['heracles'],synergyText:'Club Slam damage +35'},
+  {id:'hunters',name:'Lunar Hunter',icon:'☾',cost:540,color:'#69d6a2',type:'PHYSICAL COMPLETED',stats:'Attack power + movement',kind:'damage',amount:30,recipe:['edge','boots'],synergy:['artemis','achilles'],synergyText:'+25 movement for Artemis/Achilles'}
+ ]
+};
+
 spawnEnemy();
 for(let i=0;i<14;i++) allists.push({x:150+Math.random()*1900,y:100+Math.random()*1200,r:18+Math.random()*18});
-function reset(){ player.x=fountains.blue.x;player.y=fountains.blue.y;player.hp=player.maxHp;player.kills=0;player.deaths=0;player.healTick=0; cores.blue.hp=cores.blue.maxHp;cores.red.hp=cores.red.maxHp;objective.hp=objective.maxHp;objective.alive=true;objective.respawn=0;objective.team=null;for(let c of camps){c.hp=c.maxHp;c.respawn=0;}enemies=[];projectiles=[];particles=[];time=180;gameState='playing';document.getElementById('gameOver').style.display='none';spawnEnemy(); }
-function applyHero(id){ selected=id;let h=heroes[id];player.maxHp=h.maxHp;player.hp=h.maxHp;player.speed=h.speed;player.healCd=0;player.atkCd=0;player.ultCd=0;document.getElementById('portrait').style.borderColor=h.color;document.getElementById('portrait').style.setProperty('--hero',h.color);document.getElementById('heal').setAttribute('aria-label',h.qName);document.getElementById('heal').querySelector('span').textContent=h.qIcon;document.getElementById('sword').setAttribute('aria-label',h.rName);document.getElementById('sword').querySelector('span').textContent=h.rIcon;document.getElementById('ult').setAttribute('aria-label',h.ultName);document.getElementById('ult').querySelector('span').textContent=h.ultIcon; }
+function reset(){ player.x=fountains.blue.x;player.y=fountains.blue.y;player.hp=player.maxHp;player.kills=0;player.deaths=0;player.healTick=0;player.gold=450;player.items=[];reapplyItems();player.hp=player.maxHp; cores.blue.hp=cores.blue.maxHp;cores.red.hp=cores.red.maxHp;objective.hp=objective.maxHp;objective.alive=true;objective.respawn=0;objective.team=null;for(let c of camps){c.hp=c.maxHp;c.respawn=0;}enemies=[];projectiles=[];particles=[];time=180;passiveGold=0;gameState='playing';document.getElementById('gameOver').style.display='none';renderShop();spawnEnemy(); }
+function applyHero(id){ selected=id;let h=heroes[id];player.baseMaxHp=h.maxHp;player.baseSpeed=h.speed;player.baseDamage=24;player.healCd=0;player.atkCd=0;player.ultCd=0;reapplyItems();player.hp=Math.min(player.hp||h.maxHp,player.maxHp);document.getElementById('portrait').style.borderColor=h.color;document.getElementById('portrait').style.setProperty('--hero',h.color);document.getElementById('heal').setAttribute('aria-label',h.qName);document.getElementById('heal').querySelector('span').textContent=h.qIcon;document.getElementById('sword').setAttribute('aria-label',h.rName);document.getElementById('sword').querySelector('span').textContent=h.rIcon;document.getElementById('ult').setAttribute('aria-label',h.ultName);document.getElementById('ult').querySelector('span').textContent=h.ultIcon; }
 const heroCards=document.getElementById('heroCards');
 for(let [id,h] of Object.entries(heroes)){let c=document.createElement('button');c.className='heroCard'+(id===selected?' selected':'');c.style.setProperty('--hero',h.color);c.innerHTML=`<div class="heroAvatar">${h.icon}</div><div class="role">${h.role}</div><h2>${h.name}</h2><div class="skills">Q · ${h.qName}<br>R · ${h.rName}<br>E · ${h.ultName} (${h.ultCd}s)</div>`;c.onclick=()=>{selected=id;for(let x of heroCards.children)x.classList.remove('selected');c.classList.add('selected');applyHero(id);document.getElementById('startHero').style.setProperty('--start',h.color)};heroCards.appendChild(c)}
 applyHero(selected);
+
+let shopTab='components';
+const shop=document.getElementById('shop'),itemGrid=document.getElementById('itemGrid');
+function hasRecipe(recipe){let copy=[...player.items];if(!recipe)return true;for(let id of recipe){let i=copy.indexOf(id);if(i<0)return false;copy.splice(i,1);}return true}
+function consumeRecipe(recipe){for(let id of recipe||[])player.items.splice(player.items.indexOf(id),1)}
+function reapplyItems(){const h=heroes[selected];player.baseMaxHp=h.maxHp;player.baseSpeed=h.speed;player.baseDamage=24;player.magicalPower=0;player.healAmp=0;player.maxHp=h.maxHp;player.speed=h.speed;for(let id of player.items){for(let group of Object.values(armory)){let item=group.find(i=>i.id===id);if(item){if(item.kind==='hp'){player.baseMaxHp+=item.amount;player.maxHp+=item.amount}else if(item.kind==='speed')player.speed+=item.amount;else if(item.kind==='damage')player.baseDamage+=item.amount;else if(item.kind==='heal'){player.baseMaxHp+=item.amount;player.maxHp+=item.amount;player.healAmp+=.2}else if(item.kind==='magic')player.magicalPower+=item.amount;if(item.synergy?.includes(selected)){if(item.kind==='damage')player.baseDamage+=item.id==='labors'?35:10;if(item.kind==='magic')player.magicalPower+=(item.id==='starWrath'?12:8);if(item.kind==='speed')player.speed+=25} }}} if(['medusa','apollo'].includes(selected)) player.baseDamage+=Math.floor(player.magicalPower*.35);}
+function buyItem(item){if(player.items.includes(item.id)){announce('ALREADY OWNED','Sell or build through a completed item');return}let affordable=player.gold>=item.cost&&(!item.recipe||hasRecipe(item.recipe));if(!affordable){announce(item.recipe?'NEED COMPONENTS':'NOT ENOUGH GOLD','This item costs '+item.cost+' gold');return}consumeRecipe(item.recipe||[]);player.gold-=item.cost;player.items.push(item.id);reapplyItems();renderShop();burst(player.x,player.y,item.color,18);announce(item.name+' purchased',item.synergyText||item.stats)}
+function renderShop(){document.getElementById('goldAmount').textContent=Math.floor(player.gold);itemGrid.innerHTML='';let list=armory[shopTab]||[];for(let item of list){let owned=player.items.includes(item.id),missing=item.recipe&&!hasRecipe(item.recipe),el=document.createElement('button');el.className='itemCard'+(owned?' owned':'');el.style.setProperty('--item',item.color);el.innerHTML=`<div class="itemIcon">${item.icon}</div><div class="itemType">${item.type}</div><div class="itemName">${item.name}</div><div class="itemStats">${item.stats}${item.synergyText?'<br><b>'+item.synergyText+'</b>':''}${item.recipe?'<br>Recipe: '+item.recipe.map(id=>Object.values(armory).flat().find(i=>i.id===id)?.name).join(' + ') :''}</div><div class="itemCost">${owned?'OWNED':(missing?'NEEDS COMPONENTS':'◆ '+item.cost)}</div>`;el.onclick=()=>buyItem(item);itemGrid.appendChild(el)}document.getElementById('inventory').innerHTML=Array.from({length:6},(_,i)=>`<div class="inventorySlot">${player.items[i]?Object.values(armory).flat().find(x=>x.id===player.items[i])?.icon||'◆':''}</div>`).join('')}
+document.getElementById('shopButton').onclick=()=>shop.classList.toggle('open');document.getElementById('shopClose').onclick=()=>shop.classList.remove('open');for(let tab of document.querySelectorAll('.shopTab'))tab.onclick=()=>{shopTab=tab.dataset.tab;document.querySelectorAll('.shopTab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');renderShop()};
+renderShop();
+
 document.getElementById('startHero').onclick=()=>{document.getElementById('heroPicker').classList.add('hidden');gameState='playing';announce(heroes[selected].name.toUpperCase(),heroes[selected].ultName+' ready · '+heroes[selected].ultCd+' second ultimate')};
 function announce(t,s){ let a=document.getElementById('announce');document.getElementById('announceTitle').textContent=t;document.getElementById('announceSub').textContent=s;a.style.opacity=1;setTimeout(()=>a.style.opacity=0,1800); }
 announce('THE OLYMPIAN WAR','Destroy the enemy altar');
@@ -116,24 +173,26 @@ canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 canvas.addEventListener('mousedown',()=>mouse.down=true);addEventListener('mouseup',()=>mouse.down=false);
 function screenPoint(x,y){return{x:x-cam.x,y:y-cam.y}}
 function worldMouse(){return{x:mouse.x+cam.x,y:mouse.y+cam.y}}
-function attack(){ if(player.atkCd>0)return; let m=worldMouse();player.angle=Math.atan2(m.y-player.y,m.x-player.x);player.atkCd=.45; let a={x:player.x+Math.cos(player.angle)*40,y:player.y+Math.sin(player.angle)*40,vx:Math.cos(player.angle)*720,vy:Math.sin(player.angle)*720,r:7,life:.75,team:'blue',damage:24};projectiles.push(a); }
+function attack(){ if(player.atkCd>0)return; let m=worldMouse();player.angle=Math.atan2(m.y-player.y,m.x-player.x);player.atkCd=.45; let damage=player.baseDamage; if(['medusa','apollo'].includes(selected)) damage+=Math.floor(player.magicalPower*.35); let a={x:player.x+Math.cos(player.angle)*40,y:player.y+Math.sin(player.angle)*40,vx:Math.cos(player.angle)*720,vy:Math.sin(player.angle)*720,r:7,life:.75,team:'blue',damage};projectiles.push(a); }
 function sword(){
  let h=heroes[selected];if(player.atkCd>0)return;
- if(selected==='achilles'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<105){e.hp-=38;e.flash=.12;burst(e.x,e.y,h.color,8)}}
- else if(selected==='heracles'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<125){e.hp-=48;e.flash=.16;burst(e.x,e.y,'#dca94d',12)}}
- else if(selected==='athena'){player.atkCd=h.rCd;let a=player.angle;for(let i=0;i<3;i++)projectiles.push({x:player.x+Math.cos(a+i*.12)*35,y:player.y+Math.sin(a+i*.12)*35,vx:Math.cos(a+i*.12)*560,vy:Math.sin(a+i*.12)*560,r:5,life:.9,team:'blue',damage:18})}
- else if(selected==='artemis'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*900,vy:Math.sin(a)*900,r:5,life:1.1,team:'blue',damage:44})}
- else if(selected==='medusa'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<150){e.hp-=34;e.slow=2.2;burst(e.x,e.y,'#8ed16b',10)}}
- else if(selected==='apollo'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*780,vy:Math.sin(a)*780,r:6,life:1.1,team:'blue',damage:32})}
+ let physical=player.baseDamage,magic=player.magicalPower;
+ if(selected==='achilles'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<105){e.hp-=38+Math.floor(physical*.5);e.flash=.12;burst(e.x,e.y,h.color,8)}}
+ else if(selected==='heracles'){player.atkCd=h.rCd;let slamBonus=player.items.includes('labors')?35:0;for(let e of enemies)if(dist(player,e)<125){e.hp-=48+Math.floor(physical*.6)+slamBonus;e.flash=.16;burst(e.x,e.y,'#dca94d',12)}}
+ else if(selected==='athena'){player.atkCd=h.rCd;let a=player.angle;for(let i=0;i<3;i++)projectiles.push({x:player.x+Math.cos(a+i*.12)*35,y:player.y+Math.sin(a+i*.12)*35,vx:Math.cos(a+i*.12)*560,vy:Math.sin(a+i*.12)*560,r:5,life:.9,team:'blue',damage:18+Math.floor((physical+magic)*.35)})}
+ else if(selected==='artemis'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*900,vy:Math.sin(a)*900,r:5,life:1.1,team:'blue',damage:44+physical})}
+ else if(selected==='medusa'){player.atkCd=h.rCd;for(let e of enemies)if(dist(player,e)<150){e.hp-=34+Math.floor(magic*.7);e.slow=2.2;burst(e.x,e.y,'#8ed16b',10)}}
+ else if(selected==='apollo'){player.atkCd=h.rCd;let m=worldMouse(),a=Math.atan2(m.y-player.y,m.x-player.x);projectiles.push({x:player.x+Math.cos(a)*35,y:player.y+Math.sin(a)*35,vx:Math.cos(a)*780,vy:Math.sin(a)*780,r:6,life:1.1,team:'blue',damage:32+Math.floor(magic*.8)})}
 }
 function heal(){
  let h=heroes[selected];if(player.healCd>0)return;player.healCd=h.qCd;
- if(selected==='achilles'){player.hp=Math.min(player.maxHp,player.hp+38);burst(player.x,player.y,'#79f0a7',18)}
- else if(selected==='heracles'){player.inv=1.8;player.hp=Math.min(player.maxHp,player.hp+20);burst(player.x,player.y,'#d99a42',16)}
- else if(selected==='athena'){player.inv=2.2;burst(player.x,player.y,'#78aef4',18)}
+ let healBonus=1+player.healAmp;
+ if(selected==='achilles'){player.hp=Math.min(player.maxHp,player.hp+38*healBonus);burst(player.x,player.y,'#79f0a7',18)}
+ else if(selected==='heracles'){player.inv=player.items.includes('aegisStaff')?3:1.8;player.hp=Math.min(player.maxHp,player.hp+20*healBonus);burst(player.x,player.y,'#d99a42',16)}
+ else if(selected==='athena'){player.inv=player.items.includes('aegisStaff')?3.4:2.2;burst(player.x,player.y,'#78aef4',18)}
  else if(selected==='artemis'){let a=player.angle;player.x+=Math.cos(a)*170;player.y+=Math.sin(a)*170;burst(player.x,player.y,'#69d6a2',16)}
  else if(selected==='medusa'){for(let e of enemies)if(dist(player,e)<180){e.hp-=18;e.slow=3.5;burst(e.x,e.y,'#8ed16b',14)}}
- else if(selected==='apollo'){player.hp=Math.min(player.maxHp,player.hp+32);player.inv=Math.max(player.inv,.8);burst(player.x,player.y,'#ffd66b',20)}
+ else if(selected==='apollo'){player.hp=Math.min(player.maxHp,player.hp+32*(1+player.healAmp));player.inv=Math.max(player.inv,.8);burst(player.x,player.y,'#ffd66b',20)}
 }
 function ult(){
  let h=heroes[selected];if(player.ultCd>0)return;player.ultCd=h.ultCd;
@@ -142,7 +201,7 @@ function ult(){
  else if(selected==='athena'){player.inv=4;player.hp=Math.min(player.maxHp,player.hp+45);burst(player.x,player.y,'#78aef4',32)}
  else if(selected==='artemis'){for(let i=0;i<12;i++){let a=i*Math.PI*2/12;projectiles.push({x:player.x+Math.cos(a)*20,y:player.y+Math.sin(a)*20,vx:Math.cos(a)*650,vy:Math.sin(a)*650,r:6,life:1.4,team:'blue',damage:28})}burst(player.x,player.y,'#69d6a2',30)}
  else if(selected==='medusa'){for(let e of enemies)if(dist(player,e)<240){e.hp-=75;e.slow=5;burst(e.x,e.y,'#8ed16b',15)}burst(player.x,player.y,'#8ed16b',30)}
- else if(selected==='apollo'){player.hp=player.maxHp;player.inv=3;for(let e of enemies)if(dist(player,e)<320){e.hp-=70;e.flash=.2;burst(e.x,e.y,'#ffd66b',12)}burst(player.x,player.y,'#fff0a1',38)}
+ else if(selected==='apollo'){player.hp=player.maxHp;player.inv=3;for(let e of enemies)if(dist(player,e)<320){e.hp-=70+Math.floor(player.magicalPower*.8);e.flash=.2;burst(e.x,e.y,'#ffd66b',12)}burst(player.x,player.y,'#fff0a1',38)}
 }
 document.getElementById('heal').onclick=heal;document.getElementById('sword').onclick=sword;document.getElementById('ult').onclick=ult;
 function burst(x,y,c,n){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=40+Math.random()*180;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.3+Math.random()*.45,c,r:2+Math.random()*3});}}
@@ -151,8 +210,8 @@ joy.addEventListener('touchstart',e=>{joyId=e.changedTouches[0].identifier;e.pre
 joy.addEventListener('touchend',()=>{joyId=null;touchMove.x=0;touchMove.y=0;stick.style.left='21px';stick.style.top='21px'});
 canvas.addEventListener('touchstart',e=>{if(e.touches.length){let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY;mouse.down=true;sword();}},{passive:true});canvas.addEventListener('touchmove',e=>{if(e.touches.length){let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY;}},{passive:true});canvas.addEventListener('touchend',()=>mouse.down=false);
 document.getElementById('again').onclick=reset;
-let last=performance.now(),spawnTimer=0;
-function update(dt){ if(gameState!=='playing')return; time-=dt;if(time<=0){end(cores.blue.hp>=cores.red.hp?'VICTORY':'DEFEAT');time=0;} spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=5;spawnEnemy();}
+let last=performance.now(),spawnTimer=0,passiveGold=0;
+function update(dt){ if(gameState!=='playing')return; time-=dt;passiveGold+=dt;if(passiveGold>=5){passiveGold-=5;player.gold+=18;renderShop()}if(time<=0){end(cores.blue.hp>=cores.red.hp?'VICTORY':'DEFEAT');time=0;} spawnTimer-=dt;if(spawnTimer<=0){spawnTimer=5;spawnEnemy();}
   let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+touchMove.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+touchMove.y,l=Math.hypot(mx,my)||1;
   if(l>1){mx/=l;my/=l;}player.x+=mx*player.speed*dt;player.y+=my*player.speed*dt;player.x=Math.max(80,Math.min(world.w-80,player.x));player.y=Math.max(80,Math.min(world.h-80,player.y));
   if(mouse.down)attack();player.atkCd-=dt;player.healCd-=dt;player.ultCd-=dt;player.inv-=dt;player.flash-=dt;
@@ -167,11 +226,11 @@ function update(dt){ if(gameState!=='playing')return; time-=dt;if(time<=0){end(c
   cam.x+=(player.x-W/2-cam.x)*Math.min(1,dt*5);cam.y+=(player.y-H/2-cam.y)*Math.min(1,dt*5);cam.x=Math.max(0,Math.min(world.w-W,cam.x));cam.y=Math.max(0,Math.min(world.h-H,cam.y));
   for(let p of projectiles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.team==='blue'){for(let e of enemies){if(dist(p,e)<p.r+e.r){e.hp-=p.damage;e.flash=.12;p.life=0;burst(p.x,p.y,'#78caff',4);}}for(let c of camps){if(c.respawn<=0&&dist(p,c)<p.r+c.r){c.hp-=p.damage;c.flash=.12;p.life=0;burst(p.x,p.y,'#9ce7b1',4);}}if(objective.alive&&dist(p,objective)<p.r+objective.r){objective.hp-=p.damage;objective.flash=.12;p.life=0;burst(p.x,p.y,'#ffe18a',5);}if(dist(p,cores.red)<p.r+cores.red.r){cores.red.hp-=p.damage;cores.red.flash=.12;p.life=0;}} }
   projectiles=projectiles.filter(p=>p.life>0);
-  for(let c of camps){c.flash-=dt;if(c.respawn>0){c.respawn-=dt;if(c.respawn<=0)c.hp=c.maxHp;}else if(c.hp<=0){c.respawn=18;player.kills++;burst(c.x,c.y,'#9ce7b1',16);player.hp=Math.min(player.maxHp,player.hp+20);announce('JUNGLE CAMP CLEARED','Titan damage empowered');}}
-  objective.flash-=dt;if(objective.respawn>0){objective.respawn-=dt;if(objective.respawn<=0){objective.hp=objective.maxHp;objective.alive=true;objective.team=null;announce('THE TITAN RETURNS','The objective is contestable');}}else if(objective.alive&&objective.hp<=0){objective.alive=false;objective.respawn=35;objective.team='blue';cores.red.hp=Math.max(0,cores.red.hp-180);burst(objective.x,objective.y,'#ffd66b',36);announce('TITAN SECURED','Enemy core suffers 180 damage');}
+  for(let c of camps){c.flash-=dt;if(c.respawn>0){c.respawn-=dt;if(c.respawn<=0)c.hp=c.maxHp;}else if(c.hp<=0){c.respawn=18;player.kills++;player.gold+=90;burst(c.x,c.y,'#9ce7b1',16);player.hp=Math.min(player.maxHp,player.hp+20);announce('JUNGLE CAMP CLEARED','+90 gold · Titan damage empowered');renderShop();}}
+  objective.flash-=dt;if(objective.respawn>0){objective.respawn-=dt;if(objective.respawn<=0){objective.hp=objective.maxHp;objective.alive=true;objective.team=null;announce('THE TITAN RETURNS','The objective is contestable');}}else if(objective.alive&&objective.hp<=0){objective.alive=false;objective.respawn=35;objective.team='blue';cores.red.hp=Math.max(0,cores.red.hp-180);player.gold+=220;burst(objective.x,objective.y,'#ffd66b',36);announce('TITAN SECURED','+220 gold · Enemy core suffers 180 damage');renderShop();}
   for(let t of towers){t.flash-=dt;t.atkCd-=dt;if(t.team==='red'){for(let e of enemies){if(dist(t,e)<260&&t.atkCd<=0){t.atkCd=.85;e.hp-=10;e.flash=.1;burst(e.x,e.y,'#ff9b74',3)}}}} 
   for(let e of enemies){e.flash-=dt;e.atkCd-=dt;let target=player;if(dist(e,player)<250&&dist(e,player)<dist(e,cores.blue))target=player;else target={x:cores.blue.x,y:cores.blue.y};let d=dist(e,target);e.angle=Math.atan2(target.y-e.y,target.x-e.x);if(d>35){e.x+=Math.cos(e.angle)*e.speed*dt;e.y+=Math.sin(e.angle)*e.speed*dt;}if(d<43&&e.atkCd<=0){e.atkCd=.8;if(target===player){if(player.inv<=0){player.hp-=8;player.flash=.12;burst(player.x,player.y,'#ff7e91',5);}}else cores.blue.hp-=10;}}
-  for(let e of enemies){if(e.hp<=0){player.kills++;burst(e.x,e.y,'#70aaff',12)}}enemies=enemies.filter(e=>e.hp>0);
+  for(let e of enemies){if(e.hp<=0){player.kills++;player.gold+=40;burst(e.x,e.y,'#70aaff',12);announce('MINION DEFEATED','+40 gold');renderShop();}}enemies=enemies.filter(e=>e.hp>0);
   for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;p.life-=dt;}particles=particles.filter(p=>p.life>0);
   if(player.hp<=0){player.deaths++;player.hp=player.maxHp;player.x=fountains.blue.x;player.y=fountains.blue.y;player.inv=2;player.healTick=.5;announce('RESPAWNING','Back at the blue fountain');burst(player.x,player.y,'#63aaff',18);}
   if(cores.blue.hp<=0)end('DEFEAT');if(cores.red.hp<=0)end('VICTORY');
